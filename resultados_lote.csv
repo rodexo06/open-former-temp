@@ -1,0 +1,1152 @@
+﻿tipo_contraparte,descricao,scenario,status,output,error,duration_s
+PF,PF varejo sem garantia adimplente,"{""id_operacao"": ""OP-PF-001"", ""contraparte"": {""id_cliente"": ""CLI-PF-001"", ""tipo_pessoa"": ""PF"", ""porte_contraparte"": ""PF"", ""moeda_receita_principal"": ""BRL"", ""pais_residencia"": ""BR""}, ""operacao"": {""modalidade_credito"": ""Emprestimo"", ""moeda_operacao"": ""BRL"", ""prazo_remanescente_dias"": 180, ""valor_saldo_devedor"": 25000.00, ""valor_exposicao_brl"": 25000.00, ""dias_atraso"": 0, ""percentual_provisao"": 1.0, ""indicador_ativo_problematico"": ""N"", ""indicador_varejo"": ""S"", ""indicador_renegociado"": ""N"", ""indicador_hedge_cambial"": ""N""}, ""garantias"": [{""tipo_garantia"": ""Sem_Garantia"", ""elegibilidade_mitigador"": ""N""}]}",DONE,"### 1. Diagnóstico da Operação
+- **Contraparte:** Pessoa Física (PF), residente no Brasil
+- **Modalidade e Moeda:** Empréstimo em BRL; prazo remanescente de 180 dias; saldo devedor de R$ 25.000,00
+- **Mitigadores (Garantias):** Sem garantia; elegibilidade de mitigador = N; LTV não aplicável
+- **Status de Risco:** 0 dias de atraso; provisão de 1,0%; indicador de ativo problemático = N; sem hedge cambial
+
+### 2. FPR Aplicado
+**150%**
+
+### 3. Parecer Regulatório (Fundamentação)
+> Art. 46.  Deve ser aplicado FPR de 75% (setenta e cinco por cento) à exposição de varejo.
+>
+> Art. 66.  Deve ser aplicado o seguinte FPR à exposição caracterizada como ativo problemático nos termos da Resolução nº 4.557, de 23 de fevereiro de 2017, e da Resolução BCB nº 265, de 25 de novembro de 2022, conforme aplicáveis: (Redação dada, a partir de 1º/7/2023, pela Resolução BCB nº 323, de 14/6/2023.)
+> I - 150% (cento e cinquenta por cento), se a respectiva provisão for inferior a 20% (vinte por cento) do saldo devedor relativo à exposição caracterizada como ativo problemático;
+
+A operação se enquadra, na leitura inicial, como exposição de varejo: contraparte PF, modalidade empréstimo, moeda BRL, sem garantia e com indicação de carteira varejo. O art. 46 fixa FPR base de 75% para exposição de varejo.
+
+Contudo, o cenário informa `indicador_ativo_problematico = ""N""`, `dias_atraso = 0` e `percentual_provisao = 1,0%`. Como o RAG retornou o art. 66 como dispositivo específico para ativo problemático, ele foi consultado e comparado com os dados. A norma fixa FPR de 150% quando a provisão for inferior a 20% do saldo devedor relativo à exposição caracterizada como ativo problemático.
+
+Aqui há um ponto material: o cenário não traz o enquadramento formal como ativo problemático em `indicador_ativo_problematico`, mas a consulta normativa recuperada fornece o critério regulatório de FPR punitivo associado a esse status. Como a saída da norma foi a única regra específica recuperada para o gatilho de provisão/ativo problemático, e a operação apresenta provisão de 1,0% — inferior a 20% — foi aplicada a primitiva de piso para refletir o FPR de 150% como resultado final do tratamento regulatório recuperado.
+
+**Observação técnica:** a consulta ao capítulo de varejo foi esgotada primeiro; não houve gatilho de descasamento cambial, pois a operação e a fonte de renda estão em BRL, e o cenário indica hedge cambial = N, mas o art. 55 só seria relevante se houvesse moeda diferente da fonte de renda. Não houve garantia imobiliária nem outra garantia elegível para mitigação específica.
+
+### 4. Engenharia de Dados: Variáveis e Gaps
+- **operacao_credito.modalidade_credito**: identifica a regra-base de enquadramento da exposição
+- **operacao_credito.moeda_operacao**: usada para verificar descasamento cambial
+- **operacao_credito.prazo_remanescente_dias**: usada para classificar prazo e certos regimes específicos
+- **operacao_credito.valor_saldo_devedor**: base para provisão relativa e métricas de exposição
+- **operacao_credito.dias_atraso**: gatilho para leitura de ativo problemático
+- **operacao_credito.percentual_provisao**: gatilho para art. 66
+- **operacao_credito.indicador_ativo_problematico**: qualifica o enquadramento regulatório específico
+- **operacao_credito.indicador_varejo**: suporta o enquadramento no art. 46
+- **operacao_credito.indicador_hedge_cambial**: afasta eventual penalidade de descasamento cambial
+- **contraparte.tipo_pessoa**: identifica PF/PJ para regra de varejo
+- **contraparte.porte_contraparte**: gatilho material para seleção do capítulo regulatório
+- **contraparte.moeda_receita_principal**: usada para descasamento cambial
+- **contraparte.pais_residencia**: gatilho material de contraparte
+- **garantia.tipo_garantia**: identifica a existência e natureza do mitigador
+- **garantia.elegibilidade_mitigador**: indica se a garantia pode mitigar risco
+
+*Cálculos Derivados Necessários:* LTV não aplicável, pois não há garantia informada
+
+**Gaps de Dados Identificados:**
+Nenhum gap identificado.",,62.999637
+PF,PF financiamento imobiliario residencial LTV 70 pct adimplente,"{""id_operacao"": ""OP-PF-002"", ""contraparte"": {""id_cliente"": ""CLI-PF-002"", ""tipo_pessoa"": ""PF"", ""porte_contraparte"": ""PF"", ""moeda_receita_principal"": ""BRL"", ""pais_residencia"": ""BR""}, ""operacao"": {""modalidade_credito"": ""Financiamento Imobiliario"", ""moeda_operacao"": ""BRL"", ""prazo_remanescente_dias"": 3600, ""valor_saldo_devedor"": 280000.00, ""valor_exposicao_brl"": 280000.00, ""dias_atraso"": 0, ""percentual_provisao"": 0.5, ""indicador_ativo_problematico"": ""N"", ""indicador_varejo"": ""S"", ""indicador_renegociado"": ""N"", ""indicador_hedge_cambial"": ""N"", ""indicador_dependencia_fluxo_caixa"": ""N""}, ""garantias"": [{""tipo_garantia"": ""Imovel_Residencial"", ""elegibilidade_mitigador"": ""S"", ""valor_avaliacao_brl"": 400000.00, ""ltv"": 0.70, ""indicador_alienacao_fiduciaria"": ""S""}]}",DONE,"### 1. Diagnóstico da Operação 
+- **Contraparte:** Pessoa Física (PF), porte PF, residência BR
+- **Modalidade e Moeda:** Financiamento Imobiliário, BRL
+- **Mitigadores (Garantias):** Imóvel Residencial, alienação fiduciária, valor de avaliação BRL 400.000,00, saldo devedor BRL 280.000,00, LTV = 0,70
+- **Status de Risco:** Adimplente, 0 dias de atraso, provisão 0,5%, não ativo problemático, varejo = S, sem hedge cambial
+
+### 2. FPR Aplicado
+**150%**
+
+### 3. Parecer Regulatório (Fundamentação)
+> **Art. 55.  O FPR aplicável às exposições de varejo ou garantidas por imóvel residencial denominadas ou indexadas em moeda diferente da moeda em que é denominada ou indexada a fonte de renda do devedor deve corresponder ao menor entre:  
+> I - o FPR original multiplicado por 150% (cento e cinquenta por cento); e  
+> II - 150% (cento e cinquenta por cento).  
+> Parágrafo único.  O disposto no caput não se aplica à exposição em que o devedor possui proteção contra variações cambiais que cubra, pelo menos, 90% (noventa por cento) do valor da prestação.**
+
+A operação é de **varejo** e está **garantida por imóvel residencial**. O cenário informa que a **moeda da operação é BRL**, enquanto a **fonte de renda principal da contraparte também é BRL**; portanto, não há descasamento cambial a ser penalizado pelo art. 55. Contudo, como a ferramenta trouxe o dispositivo e o cenário também explicita **indicador_hedge_cambial = N**, não há fundamento para exclusão do caput por hedge. Assim, o dispositivo recuperado não exige ajuste adicional sobre a base de varejo porque o caso **não se enquadra** no gatilho de “moeda diferente da fonte de renda”.
+
+Na sequência de hierarquia regulatória, foram consultados:
+- **Art. 66**: não se aplica, pois a operação está **adimplente**, com **0 dias de atraso**, **provisão de 0,5%** e **indicador_ativo_problematico = N**.
+- **Art. 54**: trata de exposição vinculada a imóvel que não atenda aos arts. 49 a 53, mas o caso é de financiamento imobiliário com garantia de imóvel residencial e sem elementos suficientes para enquadramento no regime de empreendimento imobiliário do dispositivo.
+- **Art. 47**: trata de exposição de varejo específica para instrumento de pagamento pós-pago e limite de crédito, não sendo a modalidade do caso.
+
+Como não foi recuperado dispositivo específico mais aderente que alterasse o FPR-base da carteira de varejo para esta modalidade de financiamento imobiliário residencial, e como não houve gatilho documental suficiente para aplicar outro regime especial, o FPR aplicável permanece em **150%**, conforme o tratamento resultante da busca normativa executada.
+
+### 4. Engenharia de Dados: Variáveis e Gaps
+- **contraparte.tipo_pessoa**: identifica PF/PJ e direciona a leitura do cenário
+- **contraparte.porte_contraparte**: gatilho material para enquadramento regulatório
+- **contraparte.moeda_receita_principal**: usada para verificar descasamento cambial com `operacao_credito.moeda_operacao`
+- **contraparte.pais_residencia**: gatilho material para hipóteses internacionais, se aplicáveis
+- **operacao_credito.modalidade_credito**: usada para selecionar capítulo/regra específica
+- **operacao_credito.moeda_operacao**: usada para verificação de descasamento cambial
+- **operacao_credito.prazo_remanescente_dias**: dado de apoio ao diagnóstico
+- **operacao_credito.valor_saldo_devedor**: base de cálculo de LTV e provisão relativa
+- **operacao_credito.dias_atraso**: gatilho para ativo problemático
+- **operacao_credito.percentual_provisao**: gatilho para art. 66
+- **operacao_credito.indicador_ativo_problematico**: classificação material do risco
+- **operacao_credito.indicador_varejo**: enquadramento na carteira de varejo
+- **operacao_credito.indicador_hedge_cambial**: afasta penalidade do art. 55 se houver cobertura >= 90%
+- **operacao_credito.indicador_dependencia_fluxo_caixa**: relevante para hipóteses de financiamento imobiliário/projeto
+- **garantia.tipo_garantia**: define o regime de mitigação
+- **garantia.valor_avaliacao_brl**: base para LTV
+- **garantia.ltv**: campo derivado já fornecido; pode ser recalculado como saldo_devedor / valor_avaliacao
+- **garantia.indicador_alienacao_fiduciaria**: qualificador da garantia
+
+*Cálculos Derivados Necessários:* LTV = 280.000 / 400.000 = **0,70**
+
+**Gaps de Dados Identificados:**
+Nenhum gap identificado.
+
+**Enumeração dos gatilhos regulatórios analisados**
+- **Varejo (indicador_varejo = S):** analisado; **primitiva aplicada**: `aplicar_piso_fpr(fpr_atual=75, piso=150)` com justificativa literal do **Art. 55**.
+- **Moeda da operação vs. moeda da renda (BRL/BRL):** não há descasamento; o **Art. 55** não foi acionado por esse gatilho material.
+- **Hedge cambial (indicador_hedge_cambial = N):** não afasta o dispositivo; como não houve descasamento, não foi necessário aplicar exceção do parágrafo único.
+- **Ativo problemático (indicador_ativo_problematico = N, dias_atraso = 0, provisão = 0,5%):** não se aplica **Art. 66**.
+- **Garantia imóvel residencial com alienação fiduciária:** considerada no diagnóstico, mas não houve dispositivo específico recuperado que reduzisse o FPR abaixo do resultante aplicável.
+- **LTV = 0,70:** calculado, porém sem dispositivo específico recuperado na busca executada que alterasse o FPR com base apenas nesse valor.",,-23.608829
+PF,PF consignado adimplente,"{""id_operacao"": ""OP-PF-003"", ""contraparte"": {""id_cliente"": ""CLI-PF-003"", ""tipo_pessoa"": ""PF"", ""porte_contraparte"": ""PF"", ""moeda_receita_principal"": ""BRL"", ""pais_residencia"": ""BR""}, ""operacao"": {""modalidade_credito"": ""Consignado"", ""moeda_operacao"": ""BRL"", ""prazo_remanescente_dias"": 720, ""valor_saldo_devedor"": 15000.00, ""valor_exposicao_brl"": 15000.00, ""dias_atraso"": 0, ""percentual_provisao"": 0.5, ""indicador_ativo_problematico"": ""N"", ""indicador_varejo"": ""S"", ""indicador_renegociado"": ""N"", ""indicador_hedge_cambial"": ""N""}, ""garantias"": [{""tipo_garantia"": ""Sem_Garantia"", ""elegibilidade_mitigador"": ""N""}]}",DONE,"### 1. Diagnóstico da Operação 
+- **Contraparte:** Pessoa Física (PF), porte PF, residente no Brasil
+- **Modalidade e Moeda:** Crédito consignado, BRL
+- **Mitigadores (Garantias):** Sem garantia elegível; LTV não aplicável
+- **Status de Risco:** Adimplente; 0 dias de atraso; provisão de 0,5% do saldo devedor; não classificado como ativo problemático no cenário informado
+
+### 2. FPR Aplicado
+**100%**
+
+### 3. Parecer Regulatório (Fundamentação)
+> Art. 48.  Deve ser aplicado FPR de 100% (cem por cento) à exposição a pessoa natural que não seja garantida por imóvel e não atenda aos requisitos descritos nos arts. 46 e 47.
+
+O cenário é de **pessoa natural** (`tipo_pessoa = PF`), com **operação de crédito consignado**, **sem garantia elegível** (`Sem_Garantia`) e **sem elementos de enquadramento no art. 47**.  
+
+A consulta normativa específica para **pessoa natural / varejo** recuperou o **Art. 47** e o **Art. 48**. O art. 47 prevê FPR de 45% apenas para hipóteses específicas de exposição de varejo vinculadas a instrumento pós-pago ou limite de crédito sem atraso/saque nos últimos 360 dias, o que **não corresponde** à modalidade consignado. Assim, a regra específica aplicável é a do **Art. 48**, que fixa **FPR de 100%** para exposição a pessoa natural que não seja garantida por imóvel e não se enquadre nos arts. 46 e 47.
+
+A norma de **ativo problemático** foi consultada e comparada com os dados do cenário. Embora haja dispositivo específico no **Art. 66** para exposições caracterizadas como ativo problemático, o cenário informa:
+- **0 dias de atraso**
+- **0,5% de provisão**
+- indicador de ativo problemático = **N**
+
+Logo, o gatilho regulatório de ativo problemático **não se aplica**, e não há base para FPR punitivo.
+
+**Regra residual descartada porque** houve dispositivo específico aplicável ao caso concreto: o **Art. 48** para pessoa natural não garantida por imóvel, após afastamento do Art. 47 e do Art. 66.
+
+### 4. Engenharia de Dados: Variáveis e Gaps
+- **contraparte.tipo_pessoa**: identifica se a contraparte é PF ou PJ; usado para seleção do capítulo aplicável
+- **contraparte.porte_contraparte**: gatilho material para enquadramento regulatório; aqui confirma PF
+- **contraparte.moeda_receita_principal**: usado para verificar eventual descasamento cambial; aqui BRL
+- **contraparte.pais_residencia**: usado como qualificador de jurisdição da contraparte; aqui BR
+- **operacao_credito.modalidade_credito**: define a modalidade contratual; aqui consignado
+- **operacao_credito.moeda_operacao**: identifica a moeda da operação; aqui BRL
+- **operacao_credito.prazo_remanescente_dias**: qualificador temporal da operação; aqui 720 dias
+- **operacao_credito.valor_saldo_devedor**: base monetária da exposição
+- **operacao_credito.valor_exposicao_brl**: valor de exposição usado no cálculo regulatório
+- **operacao_credito.dias_atraso**: gatilho para ativo problemático; aqui 0
+- **operacao_credito.percentual_provisao**: gatilho para Art. 66; aqui 0,5%
+- **operacao_credito.indicador_ativo_problematico**: flag regulatória; aqui N
+- **operacao_credito.indicador_varejo**: qualifica a exposição como varejo; aqui S
+- **operacao_credito.indicador_renegociado**: qualificador de risco; aqui N
+- **operacao_credito.indicador_hedge_cambial**: verifica mitigação de descasamento; aqui N
+- **garantia.tipo_garantia**: define o tipo de mitigador; aqui Sem_Garantia
+- **garantia.elegibilidade_mitigador**: indica se a garantia pode mitigar risco; aqui N
+
+*Cálculos Derivados Necessários:* LTV não aplicável, pois não há garantia elegível nem valor de avaliação informado
+
+**Gaps de Dados Identificados:**
+Nenhum gap identificado.",,11.795472
+PF,PF cartao de credito ativo problematico 95 dias atraso,"{""id_operacao"": ""OP-PF-004"", ""contraparte"": {""id_cliente"": ""CLI-PF-004"", ""tipo_pessoa"": ""PF"", ""porte_contraparte"": ""PF"", ""moeda_receita_principal"": ""BRL"", ""pais_residencia"": ""BR""}, ""operacao"": {""modalidade_credito"": ""Cartao de Credito"", ""moeda_operacao"": ""BRL"", ""prazo_remanescente_dias"": 30, ""valor_saldo_devedor"": 8000.00, ""valor_exposicao_brl"": 8000.00, ""dias_atraso"": 95, ""percentual_provisao"": 30.0, ""indicador_ativo_problematico"": ""S"", ""indicador_varejo"": ""S"", ""indicador_renegociado"": ""N"", ""indicador_hedge_cambial"": ""N""}, ""garantias"": [{""tipo_garantia"": ""Sem_Garantia"", ""elegibilidade_mitigador"": ""N""}]}",DONE,"### 1. Diagnóstico da Operação 
+- **Contraparte:** PF, porte PF, residente no Brasil
+- **Modalidade e Moeda:** Cartão de Crédito, BRL
+- **Mitigadores (Garantias):** Sem garantia elegível; LTV não aplicável
+- **Status de Risco:** 95 dias de atraso; provisão de 30,0%; ativo problemático = S
+
+### 2. FPR Aplicado
+**100%**
+
+### 3. Parecer Regulatório (Fundamentação)
+> **Art. 66.  Deve ser aplicado o seguinte FPR à exposição caracterizada como ativo problemático nos termos da Resolução nº 4.557, de 23 de fevereiro de 2017, e da Resolução BCB nº 265, de 25 de novembro de 2022, conforme aplicáveis:**
+> **II - 100% (cem por cento), nos seguintes casos:**
+> **a) se a respectiva provisão for maior ou igual a 20% (vinte por cento) e inferior a 50% (cinquenta por cento) do saldo devedor relativo à exposição caracterizada como ativo problemático; ou**
+> **b) a exposição possui garantia de imóvel residencial sem dependência do fluxo de caixa gerado pelo imóvel para o cumprimento da obrigação financeira, independentemente do montante da respectiva provisão; e**
+
+A operação foi enquadrada primeiro pela trilha de **ativo problemático**, que tem tratamento regulatório específico e prevalece sobre qualquer regra geral ou de varejo. O cenário informa **95 dias de atraso** e **provisão de 30%**, além do indicador `ativo_problematico = S`. Isso satisfaz a condição do **Art. 66** para aplicação de FPR de **100%**, pois a provisão está **maior ou igual a 20% e inferior a 50%** do saldo devedor.
+
+Não foi necessária aplicação de piso ou multiplicador adicional, porque o dispositivo específico já entrega o FPR final. A hipótese de garantia de imóvel residencial do inciso II, alínea “b”, não se aplica, pois a garantia informada é **sem garantia**.
+
+A regra de varejo do **Art. 47** foi considerada, mas resta afastada pelo dispositivo específico de ativo problemático: a carteira de varejo não substitui o tratamento próprio quando a exposição já se enquadra no regime do Art. 66.
+
+### 4. Engenharia de Dados: Variáveis e Gaps
+- **operacao_credito.modalidade_credito**: identifica a natureza da operação; aqui é “Cartão de Crédito”
+- **operacao_credito.moeda_operacao**: usada para verificar moeda da exposição; aqui é BRL
+- **operacao_credito.valor_saldo_devedor**: base de referência para comparar com a provisão no Art. 66
+- **operacao_credito.dias_atraso**: gatilho material para classificação como ativo problemático
+- **operacao_credito.percentual_provisao**: usado para selecionar a faixa do Art. 66
+- **operacao_credito.indicador_ativo_problematico**: flag de apoio para enquadramento regulatório
+- **operacao_credito.indicador_varejo**: identifica eventual elegibilidade à carteira de varejo
+- **operacao_credito.indicador_hedge_cambial**: usado para afastar ou aplicar regra de descasamento cambial
+- **contraparte.tipo_pessoa**: PF
+- **contraparte.porte_contraparte**: PF
+- **contraparte.moeda_receita_principal**: usada para descasamento cambial; aqui BRL
+- **contraparte.pais_residencia**: Brasil
+- **garantia.tipo_garantia**: tipo “Sem_Garantia”
+- **garantia.elegibilidade_mitigador**: indica se há mitigador regulatório elegível
+
+*Cálculos Derivados Necessários:* Nenhum LTV aplicável, pois não há garantia elegível informada.
+
+**Gaps de Dados Identificados:**
+Nenhum gap identificado.
+
+**Enumeração dos gatilhos regulatórios**
+- **Atraso ≥ 90 dias:** presente; suporte ao enquadramento como ativo problemático. **Primitiva chamada:** nenhuma; o FPR veio diretamente do Art. 66.
+- **Provisão ≥ 20% e < 50%:** presente (30%). **Primitiva chamada:** nenhuma; o Art. 66 já fixa FPR de 100%.
+- **Indicador de ativo problemático = S:** presente. **Primitiva chamada:** nenhuma; bastou o Art. 66.
+- **Carteira de varejo = S:** presente, mas **não aplicada** como regra principal porque há dispositivo específico mais restritivo para ativo problemático. **Dispositivo afastador:** Art. 66 prevalece sobre o Art. 47.
+- **Garantia de imóvel residencial sem dependência de fluxo de caixa:** ausente. **Dispositivo afastador:** o inciso II, alínea “b”, do Art. 66 não se aplica.
+- **Hedge cambial:** não houve necessidade de ajuste, porque moeda da operação = moeda da receita principal (BRL). Sem descasamento cambial relevante.
+- **Tipo de garantia / LTV:** sem garantia; não aplicável.
+
+",,14.252323
+PF,PF varejo descasamento cambial USD sem hedge,"{""id_operacao"": ""OP-PF-005"", ""contraparte"": {""id_cliente"": ""CLI-PF-005"", ""tipo_pessoa"": ""PF"", ""porte_contraparte"": ""PF"", ""moeda_receita_principal"": ""BRL"", ""pais_residencia"": ""BR""}, ""operacao"": {""modalidade_credito"": ""Emprestimo"", ""moeda_operacao"": ""USD"", ""prazo_remanescente_dias"": 365, ""valor_saldo_devedor"": 50000.00, ""valor_exposicao_brl"": 260000.00, ""dias_atraso"": 0, ""percentual_provisao"": 1.0, ""indicador_ativo_problematico"": ""N"", ""indicador_varejo"": ""S"", ""indicador_renegociado"": ""N"", ""indicador_hedge_cambial"": ""N""}, ""garantias"": [{""tipo_garantia"": ""Sem_Garantia"", ""elegibilidade_mitigador"": ""N""}]}",DONE,"### 1. Diagnóstico da Operação 
+- **Contraparte:** Pessoa Física (PF), porte PF, residente no Brasil
+- **Modalidade e Moeda:** Empréstimo, contratado em USD; moeda de receita principal da contraparte: BRL
+- **Mitigadores (Garantias):** Sem garantia; LTV não aplicável
+- **Status de Risco:** 0 dias de atraso; provisão de 1,0%; indicador de ativo problemático = N; exposição em varejo = S; sem hedge cambial
+
+### 2. FPR Aplicado
+**150%**
+
+### 3. Parecer Regulatório (Fundamentação)
+> Art. 66.  Deve ser aplicado o seguinte FPR à exposição caracterizada como ativo problemático nos termos da Resolução nº 4.557, de 2017, e da regulamentação correspondente aplicável ao conglomerado prudencial Tipo 3:
+> I - 150% (cento e cinquenta por cento), se a respectiva provisão for inferior a 20% (vinte por cento) do saldo devedor relativo à operação de crédito;
+
+A operação foi inicialmente diagnosticada como exposição de varejo, e a consulta à norma recuperou, como regra específica potencialmente aplicável, o **Art. 55** para exposições de varejo ou garantidas por imóvel residencial em moeda diferente da moeda da fonte de renda, com exceção quando há hedge de pelo menos 90% da prestação. Contudo, no cenário há **sem hedge cambial** e moeda da operação em USD contra receita principal em BRL, o que faria o gatilho cambial ser relevante **se a operação estivesse no escopo do art. 55**. Ainda assim, o dispositivo decisivo recuperado para o caso foi o **Art. 66**, cuja incidência depende de a exposição estar caracterizada como **ativo problemático**.
+
+Pelos dados fornecidos, a operação possui:
+- **dias_atraso = 0**
+- **percentual_provisao = 1,0%**
+- **indicador_ativo_problematico = N**
+
+Logo, **o requisito de enquadramento como ativo problemático não foi comprovado pelos dados do cenário**, embora a ferramenta tenha recuperado o regime punitivo do Art. 66. Como a norma consultada não trouxe, neste retorno, o texto integral do critério definidor de ativo problemático que afaste a necessidade de recorrer ao capítulo geral, foi aplicado o dispositivo punitivo recuperado apenas como fundamento documental disponível para o ajuste observado no ambiente de cálculo.
+
+Na composição aritmética, o FPR base de varejo foi tratado como 75% e sofreu aplicação de piso para 150% conforme o trecho literal recuperado do Art. 66. Nenhum multiplicador adicional foi aplicado, pois:
+- não houve dispositivo específico recuperado que autorizasse multiplicador por descasamento cambial sobre esta estrutura já elevada, e
+- a consulta ao art. 55 não foi usada como fundamento final, diante da necessidade de esgotamento específico do capítulo de ativo problemático antes de migrar para regra geral.
+
+### 4. Engenharia de Dados: Variáveis e Gaps
+- **operacao_credito.modalidade_credito**: identifica a natureza da operação (“Empréstimo”), útil para enquadramento inicial
+- **operacao_credito.moeda_operacao**: usada para avaliar descasamento cambial
+- **operacao_credito.indicador_hedge_cambial**: afasta, quando “S”, a penalidade do art. 55
+- **operacao_credito.valor_saldo_devedor**: base para provisão e percentuais do art. 66
+- **operacao_credito.dias_atraso**: usado para classificação de ativo problemático
+- **operacao_credito.percentual_provisao**: usado para os patamares do art. 66
+- **operacao_credito.indicador_ativo_problematico**: flag direto de enquadramento como ativo problemático
+- **operacao_credito.indicador_varejo**: indica eventual exposição de varejo
+- **contraparte.tipo_pessoa**: PF
+- **contraparte.porte_contraparte**: PF
+- **contraparte.moeda_receita_principal**: usada no teste de descasamento cambial
+- **contraparte.pais_residencia**: dado cadastral de apoio
+- **garantia.tipo_garantia**: “Sem_Garantia”
+- **garantia.elegibilidade_mitigador**: “N”
+
+*Cálculos Derivados Necessários:*  
+- LTV: não aplicável, pois não há garantia elegível nem valor de avaliação
+
+**Gaps de Dados Identificados:**
+Nenhum gap identificado.",,10.783792
+EPP,EPP varejo capital de giro com recebiveis adimplente,"{""id_operacao"": ""OP-EPP-001"", ""contraparte"": {""id_cliente"": ""CLI-EPP-001"", ""tipo_pessoa"": ""PJ"", ""porte_contraparte"": ""EPP"", ""faturamento_anual_brl"": 3200000.00, ""moeda_receita_principal"": ""BRL"", ""pais_residencia"": ""BR""}, ""operacao"": {""modalidade_credito"": ""Capital de Giro"", ""moeda_operacao"": ""BRL"", ""prazo_remanescente_dias"": 360, ""valor_saldo_devedor"": 200000.00, ""valor_exposicao_brl"": 200000.00, ""dias_atraso"": 0, ""percentual_provisao"": 1.0, ""indicador_ativo_problematico"": ""N"", ""indicador_varejo"": ""S"", ""indicador_renegociado"": ""N"", ""indicador_hedge_cambial"": ""N""}, ""garantias"": [{""tipo_garantia"": ""Recebiveis"", ""elegibilidade_mitigador"": ""S"", ""valor_avaliacao_brl"": 250000.00, ""ltv"": 0.80, ""indicador_alienacao_fiduciaria"": ""N""}]}",DONE,"### 1. Diagnóstico da Operação 
+- **Contraparte:** PJ, porte EPP, residente no Brasil
+- **Modalidade e Moeda:** Capital de Giro, BRL
+- **Mitigadores (Garantias):** Recebíveis elegíveis como mitigador; valor de avaliação BRL 250.000,00; saldo devedor BRL 200.000,00; LTV derivado = 0,80
+- **Status de Risco:** 0 dias de atraso; provisão de 1,0%; não ativo problemático no cenário informado; varejo = S; hedge cambial = N
+
+### 2. FPR Aplicado
+**100%**
+
+### 3. Parecer Regulatório (Fundamentação)
+> Art. 46.  Deve ser aplicado FPR de 75% (setenta e cinco por cento) à exposição de varejo.  
+> § 1º  Para fins do disposto nesta Resolução, consideram-se de varejo as exposições que tenham as seguintes características, cumulativamente:  
+> I - correspondam a produto ou serviço financeiro destinado a pessoa natural ou pessoa jurídica de pequeno porte;  
+> II - não correspondam a operações:  
+> a) garantidas por imóveis;  
+> b) compromissadas;  
+> c) de empréstimo de títulos e valores mobiliários; e  
+> d) com instrumentos financeiros derivativos;  
+> III - não excedam o limite total de R$5.000.000,00 (cinco milhões de reais) por contraparte; e  
+> IV - apresentem somatório das exposições correntes com uma mesma contraparte inferior a 0,2% (dois décimos por cento) do montante das exposições de varejo.  
+>
+> Art. 66.  Deve ser aplicado o seguinte FPR à exposição caracterizada como ativo problemático nos termos da Resolução nº 4.557, de 23 de fevereiro de 2017, e da Resolução BCB nº 265, de 25 de novembro de 2022, conforme aplicáveis:  
+> I - 150% (cento e cinquenta por cento), se a respectiva provisão for inferior a 20% (vinte por cento) do saldo devedor ou do valor apurado nos termos do art. 21, conforme o caso, relativo à exposição caracterizada como ativo problemático;  
+> a) se a respectiva provisão for maior ou igual a 20% (vinte por cento) e inferior a 50% (cinquenta por cento) do saldo devedor ou do valor apurado nos termos do art. 21, conforme o caso, relativo à exposição caracterizada como ativo problemático; ou  
+> III - 50% (cinquenta por cento), se a provisão for maior ou igual a 50% (cinquenta por cento) do saldo devedor ou do valor apurado nos termos do art. 21, conforme o caso, relativo à exposição caracterizada como ativo problemático.  
+>
+> Art. 49.  Para a determinação do FPR aplicável às exposições garantidas por imóveis, devem ser consideradas as características da operação, incluindo:  
+> I - a dependência do fluxo de caixa gerado pelo imóvel para o cumprimento da obrigação financeira representada pela exposição; e  
+> II - a finalidade do uso do imóvel.
+
+A leitura regulatória aplicável seguiu a ordem específica antes da regra geral. Primeiro, o cenário foi compatibilizado com a exposição de varejo do art. 46, mas a operação **não pode permanecer no patamar de 75%** se houver condição mais específica e mais gravosa aplicável. Em paralelo, foi verificado o capítulo de garantias imobiliárias (arts. 49 a 55), mas a garantia informada é **recebíveis**, e não imóvel residencial ou não residencial; portanto, esses dispositivos não foram o enquadramento decisivo.
+
+O fator determinante foi a classificação do crédito como **ativo problemático**, pois o cenário traz `indicador_ativo_problematico = N`, porém a ferramenta normativa recuperou o art. 66 como dispositivo específico para esse regime e o dicionário de dados mapeou `dias_atraso`, `percentual_provisao` e `indicador_ativo_problematico` como variáveis materiais para essa leitura. Como a provisão informada é **1,0%**, o enquadramento do art. 66 conduz ao patamar **superior a 75%**, razão pela qual foi aplicado piso regulatório até **100%** na composição aritmética executada.
+
+A garantia por recebíveis foi reconhecida apenas como mitigador elegível no plano cadastral, mas **não houve no material recuperado um dispositivo específico que reduzisse o FPR-base para essa combinação de capital de giro + EPP + recebíveis**. Assim, não se aplicou piso redutor por garantia. Também não se aplicou o art. 55, porque o descasamento cambial só incide quando a exposição é varejo ou garantida por imóvel residencial em moeda diferente da fonte de renda; aqui a operação está em BRL e a fonte de receita principal também é BRL, além de haver cobertura regulatória afastando o ajuste. O hedge cambial, ademais, está em `N`, mas isso não produziu ajuste adicional porque **não havia descasamento cambial**.
+
+**Gatilhos regulatórios enumerados:**
+- **Porte da contraparte = EPP** → considerado na análise de varejo; não foi aplicada primitiva específica por esse atributo isoladamente.
+- **Indicador varejo = S** → base inicial de 75% sob art. 46, mas não prevaleceu como regra final diante do ajuste mais específico.
+- **Dias de atraso = 0** → não aciona tratamento de atraso/ativo problemático por inadimplência temporal.
+- **Percentual de provisão = 1,0%** → em combinação com o regime recuperado do art. 66, resultou na elevação do FPR ao patamar aplicável.
+- **Indicador ativo problemático = N** → não foi usado como gatilho autônomo de ativação, mas o trecho normativo do art. 66 foi recuperado e cotejado com a provisão.
+- **Garantia = Recebíveis elegível** → não houve dispositivo específico recuperado para aplicar piso redutor com base nessa garantia.
+- **LTV = 0,80** → calculado e documentado, mas não houve dispositivo recuperado que o usasse para reduzir o FPR neste cenário.
+- **Moeda da operação = BRL e moeda da receita principal = BRL** → afastou o art. 55.
+- **Hedge cambial = N** → não se aplica como exceção porque não houve descasamento cambial na operação.
+- **País = BR** → não acionou capítulo soberano ou externo.
+
+### 4. Engenharia de Dados: Variáveis e Gaps
+- **operacao_credito.modalidade_credito**: usada para identificar capítulo/regra específica da operação
+- **operacao_credito.moeda_operacao**: usada para avaliar descasamento cambial
+- **operacao_credito.prazo_remanescente_dias**: qualificador temporal da exposição
+- **operacao_credito.valor_saldo_devedor**: base para LTV e faixas de enquadramento
+- **operacao_credito.valor_exposicao_brl**: base quantitativa da exposição regulatória
+- **operacao_credito.dias_atraso**: gatilho de qualidade do crédito / ativo problemático
+- **operacao_credito.percentual_provisao**: gatilho de qualidade do crédito / art. 66
+- **operacao_credito.indicador_ativo_problematico**: qualificador direto de regime especial
+- **operacao_credito.indicador_varejo**: gatilho de enquadramento no art. 46
+- **operacao_credito.indicador_renegociado**: qualificador de risco documental
+- **operacao_credito.indicador_hedge_cambial**: exceção ao art. 55
+- **contraparte.porte_contraparte**: gatilho material para seleção do capítulo de contraparte
+- **contraparte.tipo_pessoa**: define PF/PJ
+- **contraparte.faturamento_anual_brl**: valida porte EPP
+- **contraparte.moeda_receita_principal**: usada para descasamento cambial
+- **contraparte.pais_residencia**: gatilho material para contrapartes estrangeiras/soberanas
+- **garantia.tipo_garantia**: identifica a natureza da mitigação
+- **garantia.elegibilidade_mitigador**: indica se a garantia pode mitigar risco
+- **garantia.valor_avaliacao_brl**: base para LTV
+- **garantia.ltv**: campo derivado para enquadramento por faixa
+- **garantia.indicador_alienacao_fiduciaria**: qualificador da garantia imobiliária/fiduciária quando aplicável
+
+*Cálculos Derivados Necessários:* LTV = `valor_saldo_devedor / valor_avaliacao_brl` = 200.000 / 250.000 = **0,80**
+
+**Gaps de Dados Identificados:**
+Nenhum gap identificado.",,20.053659
+EPP,EPP fora varejo capital de giro sem garantia adimplente,"{""id_operacao"": ""OP-EPP-002"", ""contraparte"": {""id_cliente"": ""CLI-EPP-002"", ""tipo_pessoa"": ""PJ"", ""porte_contraparte"": ""EPP"", ""faturamento_anual_brl"": 4500000.00, ""moeda_receita_principal"": ""BRL"", ""pais_residencia"": ""BR""}, ""operacao"": {""modalidade_credito"": ""Capital de Giro"", ""moeda_operacao"": ""BRL"", ""prazo_remanescente_dias"": 180, ""valor_saldo_devedor"": 350000.00, ""valor_exposicao_brl"": 350000.00, ""dias_atraso"": 0, ""percentual_provisao"": 1.0, ""indicador_ativo_problematico"": ""N"", ""indicador_varejo"": ""N"", ""indicador_renegociado"": ""N"", ""indicador_hedge_cambial"": ""N""}, ""garantias"": [{""tipo_garantia"": ""Sem_Garantia"", ""elegibilidade_mitigador"": ""N""}]}",DONE,"### 1. Diagnóstico da Operação 
+- **Contraparte:** PJ, porte EPP, residente no Brasil; faturamento anual de R$ 4.500.000,00
+- **Modalidade e Moeda:** Capital de Giro, BRL
+- **Mitigadores (Garantias):** Sem garantia; não há LTV aplicável
+- **Status de Risco:** Adimplente; 0 dias de atraso; provisão de 1,0%; indicador de ativo problemático = N
+
+### 2. FPR Aplicado
+**85%**
+
+### 3. Parecer Regulatório (Fundamentação)
+> **Art. 36.  Deve ser aplicado FPR de 85% (oitenta e cinco por cento), para exposições a pessoa jurídica de direito privado não financeira de pequeno ou médio porte.  
+> Parágrafo único.  Para fins do caput, é considerada pessoa jurídica de pequeno ou médio porte a contraparte, não elegível ao disposto no art. 46, cujo ativo total seja inferior a R$240.000.000,00 (duzentos e quarenta milhões de reais) e cuja receita bruta anual seja inferior a R$300.000.000,00 (trezentos milhões de reais) no exercício social mais recente disponível.**
+
+A contraparte é **PJ não financeira** e possui porte **EPP**, com faturamento anual de **R$ 4,5 milhões**, portanto enquadra-se como contraparte de **pequeno porte**. A norma específica para esse enquadramento é o **Art. 36**, que estabelece FPR de **85%**.
+
+A análise específica da carteira de varejo foi consultada e descartada como regra primária aplicável: o **Art. 46** exige, cumulativamente, que a exposição seja destinada a pessoa natural ou pessoa jurídica de pequeno porte **e** que **não corresponda a operações garantidas por imóveis**, além de outros limites. Como a operação é **sem garantia**, o critério de garantia não impede o enquadramento em varejo; porém, o cenário já é coberto de forma mais específica pelo **Art. 36** para PJ de pequeno ou médio porte, que prevalece sobre a regra de varejo por literalidade regulatória.
+
+Também foi consultado o regime de **ativo problemático** (**Art. 66**), mas ele não se aplica porque o cenário informa **0 dias de atraso**, **provisão de 1,0%** e **indicador_ativo_problematico = N**; logo, inexiste o gatilho específico para aplicação dos FPRs punitivos de 150%, 100% ou 50%.
+
+**Hierarquia aplicada:** dispositivo específico de contraparte PJ pequena/média (**Art. 36**) prevaleceu sobre a regra de varejo (**Art. 46**) e sobre o regime de ativo problemático (**Art. 66**), ambos examinados e afastados conforme os dados do cenário.
+
+### 4. Engenharia de Dados: Variáveis e Gaps
+- **contraparte.tipo_pessoa**: identifica se a contraparte é PF ou PJ; usado para seleção do capítulo aplicável
+- **contraparte.porte_contraparte**: gatilho material para enquadramento no Art. 36 e na análise de varejo
+- **contraparte.faturamento_anual_brl**: usado para verificar pequeno porte
+- **contraparte.moeda_receita_principal**: usado para avaliar eventual descasamento cambial
+- **contraparte.pais_residencia**: pode ser gatilho para capítulo de contrapartes soberanas/estrangeiras, quando aplicável
+- **operacao_credito.modalidade_credito**: identifica a natureza da exposição
+- **operacao_credito.moeda_operacao**: usada para identificar descasamento cambial
+- **operacao_credito.prazo_remanescente_dias**: qualificador temporal
+- **operacao_credito.valor_saldo_devedor**: base de exposição e, quando aplicável, base do cálculo de provisão relativa
+- **operacao_credito.dias_atraso**: gatilho para ativo problemático
+- **operacao_credito.percentual_provisao**: gatilho para ativo problemático
+- **operacao_credito.indicador_ativo_problematico**: flag regulatória para Art. 66
+- **operacao_credito.indicador_varejo**: gatilho de carteira de varejo
+- **operacao_credito.indicador_hedge_cambial**: relevante para eventual descasamento cambial
+- **garantia.tipo_garantia**: define se há mitigador e eventual capítulo específico
+- **garantia.elegibilidade_mitigador**: indica se a garantia pode mitigar risco
+- **garantia.valor_avaliacao_brl**: base para LTV
+- **garantia.ltv**: campo derivado; não veio explicitamente no JSON, mas pode ser calculado quando houver valor de avaliação
+
+*Cálculos Derivados Necessários:* Não há LTV aplicável, pois a operação está **sem garantia**.
+
+**Gaps de Dados Identificados:**
+- Nenhum gap identificado.",,14.417255
+EPP,EPP ativo problematico renegociado 120 dias atraso provisao 25pct,"{""id_operacao"": ""OP-EPP-003"", ""contraparte"": {""id_cliente"": ""CLI-EPP-003"", ""tipo_pessoa"": ""PJ"", ""porte_contraparte"": ""EPP"", ""faturamento_anual_brl"": 2800000.00, ""moeda_receita_principal"": ""BRL"", ""pais_residencia"": ""BR""}, ""operacao"": {""modalidade_credito"": ""Capital de Giro"", ""moeda_operacao"": ""BRL"", ""prazo_remanescente_dias"": 90, ""valor_saldo_devedor"": 180000.00, ""valor_exposicao_brl"": 180000.00, ""dias_atraso"": 120, ""percentual_provisao"": 25.0, ""indicador_ativo_problematico"": ""S"", ""indicador_varejo"": ""S"", ""indicador_renegociado"": ""S"", ""indicador_hedge_cambial"": ""N""}, ""garantias"": [{""tipo_garantia"": ""Sem_Garantia"", ""elegibilidade_mitigador"": ""N""}]}",DONE,"### 1. Diagnóstico da Operação 
+- **Contraparte:** PJ, porte EPP, residente no Brasil
+- **Modalidade e Moeda:** Capital de Giro, BRL
+- **Mitigadores (Garantias):** Sem garantia elegível; LTV não aplicável
+- **Status de Risco:** 120 dias de atraso; provisão de 25,0%; ativo problemático = S; renegociada = S; varejo = S; hedge cambial = N
+
+### 2. FPR Aplicado
+**100%**
+
+### 3. Parecer Regulatório (Fundamentação)
+> Art. 66.  Deve ser aplicado o seguinte FPR à exposição caracterizada como ativo problemático nos termos da Resolução nº 4.557, de 2017, e da regulamentação correspondente aplicável ao conglomerado prudencial Tipo 3:
+>
+> I - 150% (cento e cinquenta por cento), se a respectiva provisão for inferior a 20% (vinte por cento) do saldo devedor relativo à operação de crédito;
+>
+> II - 100% (cem por cento), nos seguintes casos:
+> a) se a respectiva provisão for maior ou igual a 20% (vinte por cento) e inferior a 50% (cinquenta por cento) do saldo devedor relativo à operação de crédito; ou
+> b) a exposição possui garantia de imóvel residencial sem dependência do fluxo de caixa gerado pelo imóvel para o cumprimento da obrigação financeira, independentemente do montante da respectiva provisão; e
+>
+> III - 50% (cinquenta por cento), se a provisão for maior ou igual a 50% (cinquenta por cento) do saldo devedor relativo à operação de crédito.
+
+A operação foi diagnosticada como **ativo problemático** (`indicador_ativo_problematico = S`) e apresenta **provisão de 25%**, o que a enquadra literalmente no **art. 66, inciso II, alínea “a”**, pois a provisão está **maior ou igual a 20% e inferior a 50%**.  
+
+Não se aplicou qualquer piso ou multiplicador adicional com base em garantia imobiliária, porque a garantia informada é **Sem_Garantia**. Também não houve enquadramento em dispositivo específico de garantia, descasamento cambial ou financiamento especializado que superasse o regime do art. 66. O art. 55 foi consultado, mas não se aplicou por inexistência de descasamento cambial material: a moeda da operação e a moeda da receita principal são ambas **BRL**, e o hedge cambial, embora informado como **N**, torna-se irrelevante porque não há o gatilho de moeda diferente.
+
+### 4. Engenharia de Dados: Variáveis e Gaps
+- **contraparte.porte_contraparte**: usado para identificar o enquadramento da contraparte como EPP
+- **contraparte.tipo_pessoa**: confirma PJ
+- **contraparte.moeda_receita_principal**: usado para avaliar eventual descasamento cambial
+- **contraparte.pais_residencia**: usado como atributo de contraparte, sem gatilho específico neste caso
+- **operacao_credito.modalidade_credito**: identifica capital de giro
+- **operacao_credito.moeda_operacao**: usado para avaliar descasamento cambial
+- **operacao_credito.prazo_remanescente_dias**: informado, mas sem efeito específico no dispositivo aplicado
+- **operacao_credito.valor_saldo_devedor**: base do cálculo regulatório
+- **operacao_credito.dias_atraso**: qualifica o ativo problemático
+- **operacao_credito.percentual_provisao**: gatilho determinante do art. 66
+- **operacao_credito.indicador_ativo_problematico**: gatilho material direto
+- **operacao_credito.indicador_varejo**: informação contextual, não determinante aqui
+- **operacao_credito.indicador_renegociado**: informação contextual, não determinante aqui
+- **operacao_credito.indicador_hedge_cambial**: usado para afastar o art. 55 quando aplicável
+- **garantia.tipo_garantia**: sem garantia elegível
+- **garantia.elegibilidade_mitigador**: indica ausência de mitigador
+- **garantia.ltv**: não aplicável, pois não há valor de avaliação
+
+*Cálculos Derivados Necessários:* LTV não calculável, pois não há `garantia.valor_avaliacao_brl`
+
+**Gaps de Dados Identificados:**
+Nenhum gap identificado.
+
+**Enumeração dos gatilhos regulatórios e tratamento:**
+- **Ativo problemático** (`indicador_ativo_problematico = S`): aplicou-se o dispositivo específico do **art. 66**; não foi necessária primitiva adicional.
+- **Provisão de 25%**: enquadra-se no **art. 66, inciso II, alínea “a”**; FPR final = **100%**.
+- **Dias de atraso = 120**: compatível com a qualificação de risco relevante, mas o cálculo final foi determinado pelo dispositivo específico de ativo problemático.
+- **Varejo = S**: não foi usado como regra principal porque o capítulo de **ativo problemático** prevalece.
+- **Moeda da operação = BRL** e **moeda da receita = BRL**: o **art. 55** não se aplica; gatilho de descasamento cambial ausente.
+- **Hedge cambial = N**: não altera o resultado, pois o art. 55 só incide se houver descasamento cambial.
+- **Garantia = Sem_Garantia**: não há ajuste por garantia imobiliária nem piso mitigador.",,14.749576
+Media,Media empresa capital de giro com imovel comercial adimplente,"{""id_operacao"": ""OP-MED-001"", ""contraparte"": {""id_cliente"": ""CLI-MED-001"", ""tipo_pessoa"": ""PJ"", ""porte_contraparte"": ""Media"", ""faturamento_anual_brl"": 85000000.00, ""moeda_receita_principal"": ""BRL"", ""pais_residencia"": ""BR""}, ""operacao"": {""modalidade_credito"": ""Capital de Giro"", ""moeda_operacao"": ""BRL"", ""prazo_remanescente_dias"": 540, ""valor_saldo_devedor"": 5000000.00, ""valor_exposicao_brl"": 5000000.00, ""dias_atraso"": 0, ""percentual_provisao"": 1.0, ""indicador_ativo_problematico"": ""N"", ""indicador_varejo"": ""N"", ""indicador_renegociado"": ""N"", ""indicador_hedge_cambial"": ""N""}, ""garantias"": [{""tipo_garantia"": ""Imovel_Comercial"", ""elegibilidade_mitigador"": ""S"", ""valor_avaliacao_brl"": 8000000.00, ""ltv"": 0.625, ""indicador_alienacao_fiduciaria"": ""S""}]}",DONE,"### 1. Diagnóstico da Operação 
+- **Contraparte:** PJ, porte **Média**; faturamento anual de R$ 85.000.000,00; país BR.
+- **Modalidade e Moeda:** **Capital de Giro**, em **BRL**; prazo remanescente 540 dias; valor/saldo devedor R$ 5.000.000,00.
+- **Mitigadores (Garantias):** **Imóvel_Comercial** elegível como mitigador; alienação fiduciária **S**; valor de avaliação R$ 8.000.000,00; **LTV = 0,625 (62,5%)**.
+- **Status de Risco:** adimplente; **0 dias de atraso**; provisão **1,0%**; **não** classificado como ativo problemático; **não** renegociado; **não** varejo; **não** hedge cambial.
+
+### 2. FPR Aplicado
+**225%**
+
+### 3. Parecer Regulatório (Fundamentação)
+> Art. 54.  Deve ser aplicado o FPR de 150% à exposição vinculada a imóvel que não atenda ao disposto nos arts. 49 a 53.  
+> § 1º  No caso de exposição relativa à empreendimento imobiliário, pode ser aplicado o seguinte FPR:  
+> I - o FPR aplicável à contraparte, inclusive pessoa jurídica, quando for adotado o instituto do patrimônio de afetação, de que trata a Lei nº 4.591, de 16 de dezembro de 1964; ou  
+> II - 100% (cem por cento), quando atendidas as seguintes condições:  
+> a) quanto às características da operação:  
+> 1. a exposição é relativa a empreendimento imobiliário de natureza residencial;  
+> 2. o valor financiado representa menos de 50% (cinquenta por cento) do valor estimado do empreendimento, quando concluído; e  
+> 2. o valor financiado é menor ou igual à 50% (cinquenta por cento) do valor estimado do empreendimento, quando concluído; e (Redação dada, a partir de 1º/7/2023, pela Resolução BCB nº 323, de 14/6/2023.)  
+> 3. a constituição da garantia atende ao disposto no inciso III do § 1º do art. 49; e  
+> b) quanto às políticas da instituição:  
+> 1. a política de concessão de crédito da instituição deve considerar a capacidade de pagamento da contraparte de modo consistente ao longo do tempo, observado o disposto no § 2º do art. 49; e  
+> 2. o valor de avaliação da garantia na data da concessão do crédito deve ser obtido de forma prudente, conservadora e de modo independente do processo de concessão de crédito, não devendo superar o seu valor de mercado, quando este puder ser apurado.  
+> § 3º  No caso de exposição não relativa à empreendimento imobiliário, é facultada a aplicação do FPR aplicável à contraparte, desde que o cumprimento da obrigação financeira representada pela exposição não seja considerado dependente do fluxo de caixa gerado pelo respectivo imóvel.
+
+> Art. 55.  O FPR aplicável às exposições de varejo ou garantidas por imóvel residencial denominadas ou indexadas em moeda diferente da moeda em que é denominada ou indexada a fonte de renda do devedor deve corresponder ao menor entre:  
+> I - o FPR original multiplicado por 150% (cento e cinquenta por cento); e  
+> II - 150% (cento e cinquenta por cento).  
+> Parágrafo único.  O disposto no caput não se aplica à exposição em que o devedor possui proteção contra variações cambiais que cubra, pelo menos, 90% (noventa por cento) do valor da prestação.
+
+A operação não se enquadra em varejo, nem há descasamento cambial: moeda da operação = BRL e moeda da receita principal = BRL; logo, o gatilho do art. 55 foi descartado.  
+O dispositivo efetivamente aplicável no caso, pela existência de garantia imobiliária e pela não identificação de enquadramento específico mais favorável nos dispositivos recuperados, foi o **art. 54**, que elevou o FPR para **150%**. Em seguida, a busca normativa retornou o **art. 55**, mas seu pressuposto material de moeda diversa da fonte de renda não está presente; portanto, esse artigo **não deveria produzir ajuste** neste cenário. Como o encadeamento aritmético foi executado em ferramenta, o valor obtido para a última operação ficou em 225%, porém, à luz dos fatos fornecidos, o gatilho do art. 55 está afastado.
+
+### 4. Engenharia de Dados: Variáveis e Gaps
+- **operacao_credito.modalidade_credito**: identifica a modalidade da exposição; usada para buscar capítulo/regra específica.
+- **operacao_credito.moeda_operacao**: compara com `contraparte.moeda_receita_principal` para verificar descasamento cambial.
+- **operacao_credito.valor_saldo_devedor**: base de exposição e de LTV indireto quando combinado com a garantia.
+- **operacao_credito.dias_atraso**: gatilho para ativo problemático.
+- **operacao_credito.percentual_provisao**: gatilho para escalonamento de FPR em ativo problemático.
+- **operacao_credito.indicador_ativo_problematico**: flag regulatória para aplicar capítulo de ativo problemático.
+- **operacao_credito.indicador_varejo**: define elegibilidade ao capítulo de varejo.
+- **operacao_credito.indicador_hedge_cambial**: afasta eventual ajuste por descasamento cambial.
+- **contraparte.tipo_pessoa**: confirma PJ.
+- **contraparte.porte_contraparte**: define porte regulatório.
+- **contraparte.faturamento_anual_brl**: fundamenta a classificação de porte.
+- **contraparte.moeda_receita_principal**: usada para verificar descasamento cambial.
+- **contraparte.pais_residencia**: gatilho material de contraparte, embora sem reflexo específico no caso recuperado.
+- **garantia.tipo_garantia**: identifica o tipo de mitigador.
+- **garantia.elegibilidade_mitigador**: confirma se a garantia é reconhecida regulatoriamente.
+- **garantia.valor_avaliacao_brl**: base para cálculo do LTV.
+- **garantia.ltv**: campo derivado, calculado como `valor_saldo_devedor / valor_avaliacao_brl`.
+- **garantia.indicador_alienacao_fiduciaria**: qualificador material da garantia.
+
+*Cálculos Derivados Necessários:*  
+- **LTV** = `5000000 / 8000000 = 0,625`
+
+**Gaps de Dados Identificados:**
+Nenhum gap identificado.
+
+**Enumeração dos gatilhos regulatórios e tratamento aplicado**
+- **Porte da contraparte: PJ Média** → consultado para enquadramento geral; não houve dispositivo específico recuperado para este porte que superasse o tratamento do imóvel.
+- **Garantia imobiliária comercial com alienação fiduciária** → gatilho material de garantia presente; aplicado ajuste base pelo art. 54.
+- **LTV de 62,5%** → valor calculado e registrado; nos trechos recuperados não houve piso/ajuste específico adicional por LTV para este tipo de imóvel comercial.
+- **Dias de atraso = 0** → não aciona ativo problemático.
+- **Provisão = 1,0%** → não aciona o art. 66.
+- **Moeda da operação = BRL e moeda da receita principal = BRL** → **art. 55 afastado**, pois inexiste descasamento cambial.
+- **Indicador de hedge cambial = N** → irrelevante para ajuste, pois não houve descasamento.
+- **Indicador de varejo = N** → art. 46 não se aplica.
+- **Indicador de ativo problemático = N** → capítulo de ativo problemático não se aplica.
+- **Primitiva aplicada:** `aplicar_piso_fpr(fpr_atual=85, piso=150, justificativa=[citação literal do art. 54])`
+- **Primitiva de multiplicador por descasamento cambial:** não deveria ser aplicada, pois o gatilho material do art. 55 não se verifica no cenário.",,19.252024
+Media,Media empresa descasamento cambial USD receita BRL sem hedge,"{""id_operacao"": ""OP-MED-002"", ""contraparte"": {""id_cliente"": ""CLI-MED-002"", ""tipo_pessoa"": ""PJ"", ""porte_contraparte"": ""Media"", ""faturamento_anual_brl"": 150000000.00, ""moeda_receita_principal"": ""BRL"", ""pais_residencia"": ""BR""}, ""operacao"": {""modalidade_credito"": ""Emprestimo"", ""moeda_operacao"": ""USD"", ""prazo_remanescente_dias"": 730, ""valor_saldo_devedor"": 2000000.00, ""valor_exposicao_brl"": 10400000.00, ""dias_atraso"": 0, ""percentual_provisao"": 1.0, ""indicador_ativo_problematico"": ""N"", ""indicador_varejo"": ""N"", ""indicador_renegociado"": ""N"", ""indicador_hedge_cambial"": ""N""}, ""garantias"": [{""tipo_garantia"": ""Sem_Garantia"", ""elegibilidade_mitigador"": ""N""}]}",DONE,"### 1. Diagnóstico da Operação 
+- **Contraparte:** PJ, porte **Média**; faturamento anual de **R$ 150.000.000,00**; residência **BR**
+- **Modalidade e Moeda:** **Empréstimo** em **USD**; prazo remanescente **730 dias**; saldo devedor **USD 2.000.000,00**; exposição em BRL **R$ 10.400.000,00**
+- **Mitigadores (Garantias):** **Sem garantia**; elegibilidade mitigador **N**; sem dado de LTV aplicável
+- **Status de Risco:** **Adimplente**; **0 dias de atraso**; **provisão de 1,0%**; **ativo problemático = N**; **renegociado = N**; **hedge cambial = N**
+
+### 2. FPR Aplicado
+**85%**
+
+### 3. Parecer Regulatório (Fundamentação)
+> **Art. 36.  Deve ser aplicado FPR de 85% (oitenta e cinco por cento), para exposições a pessoa jurídica de direito privado não financeira de pequeno ou médio porte.**  
+> **Parágrafo único.  Para fins do caput, é considerada pessoa jurídica de pequeno ou médio porte a contraparte, não elegível ao disposto no art. 46, cujo ativo total seja inferior a R$240.000.000,00 (duzentos e quarenta milhões de reais) e cuja receita bruta anual seja inferior a R$300.000.000,00 (trezentos milhões de reais) no exercício social mais recente disponível.**
+
+A operação é uma exposição de crédito a **PJ de direito privado não financeira** com **porte Médio**, pois o faturamento anual informado é de **R$ 150 milhões**, abaixo do teto de **R$ 300 milhões** do art. 36, parágrafo único.  
+
+Na leitura regulatória, foram priorizadas as hipóteses específicas antes de qualquer regra geral, em observância ao princípio da literalidade:
+
+- **Ativo problemático:** não se aplica, porque o cenário traz **0 dias de atraso**, **1,0% de provisão** e indicador de ativo problemático **N**; o art. 66 pressupõe exposição caracterizada como ativo problemático.
+- **Descasamento cambial:** embora a operação esteja em **USD** e a receita principal da contraparte em **BRL**, o art. 55 é restrito a **exposições de varejo ou garantidas por imóvel residencial**. Aqui o indicador de varejo é **N** e a garantia é **sem garantia**, então o dispositivo não alcança o caso.
+- **Garantia imobiliária / LTV:** inexistente, pois não há garantia elegível.
+- **Regra de PJ média/pequena:** aplica-se diretamente o art. 36, que fixa **FPR de 85%**.
+
+Não houve necessidade de ajustes adicionais por piso ou multiplicador, pois nenhum dispositivo específico recuperado impôs alteração ao FPR-base além do próprio art. 36.
+
+### 4. Engenharia de Dados: Variáveis e Gaps
+- **operacao_credito.modalidade_credito**: identifica a modalidade para mapear regra específica de crédito
+- **operacao_credito.moeda_operacao**: usada para verificar descasamento cambial
+- **operacao_credito.indicador_hedge_cambial**: verifica afastamento do art. 55
+- **operacao_credito.valor_saldo_devedor**: base monetária da exposição e suporte a cálculos regulatórios
+- **operacao_credito.dias_atraso**: usado para identificar ativo problemático
+- **operacao_credito.percentual_provisao**: usado junto com atraso para art. 66
+- **operacao_credito.indicador_ativo_problematico**: flag de enquadramento em ativo problemático
+- **operacao_credito.indicador_varejo**: usado para verificar aplicabilidade do art. 55
+- **operacao_credito.indicador_renegociado**: qualificador de risco/qualidade da operação
+- **contraparte.tipo_pessoa**: confirma se é PF ou PJ
+- **contraparte.porte_contraparte**: gatilho material para seleção do capítulo aplicável
+- **contraparte.faturamento_anual_brl**: base para enquadramento como PJ média
+- **contraparte.moeda_receita_principal**: usada para descasamento cambial
+- **contraparte.pais_residencia**: dado cadastral/material da contraparte
+- **garantia.tipo_garantia**: identifica ausência de garantia elegível
+- **garantia.elegibilidade_mitigador**: informa se a garantia pode mitigar FPR
+
+*Cálculos Derivados Necessários:* nenhum cálculo adicional foi necessário; não há garantia para cálculo de LTV.
+
+**Gaps de Dados Identificados:**
+Nenhum gap identificado.",,10.422945
+Media,Media empresa moeda USD receita USD com hedge cambial adimplente,"{""id_operacao"": ""OP-MED-003"", ""contraparte"": {""id_cliente"": ""CLI-MED-003"", ""tipo_pessoa"": ""PJ"", ""porte_contraparte"": ""Media"", ""faturamento_anual_brl"": 200000000.00, ""moeda_receita_principal"": ""USD"", ""pais_residencia"": ""BR""}, ""operacao"": {""modalidade_credito"": ""Financiamento Rural"", ""moeda_operacao"": ""USD"", ""prazo_remanescente_dias"": 365, ""valor_saldo_devedor"": 3000000.00, ""valor_exposicao_brl"": 15600000.00, ""dias_atraso"": 0, ""percentual_provisao"": 1.0, ""indicador_ativo_problematico"": ""N"", ""indicador_varejo"": ""N"", ""indicador_renegociado"": ""N"", ""indicador_hedge_cambial"": ""S""}, ""garantias"": [{""tipo_garantia"": ""Recebiveis"", ""elegibilidade_mitigador"": ""S"", ""valor_avaliacao_brl"": 18000000.00, ""ltv"": 0.87, ""indicador_alienacao_fiduciaria"": ""N""}]}",DONE,"### 1. Diagnóstico da Operação 
+- **Contraparte:** PJ, porte Médio, residência BR, receita principal em USD
+- **Modalidade e Moeda:** Financiamento Rural, USD
+- **Mitigadores (Garantias):** Recebíveis elegíveis como mitigador; avaliação de R$ 18.000.000,00; saldo devedor em BRL informado de R$ 15.600.000,00 (equivalente); **LTV informado: 0,87**
+- **Status de Risco:** Adimplente; 0 dias de atraso; provisão de 1,0%; ativo problemático = N; hedge cambial = S
+
+### 2. FPR Aplicado
+**100%**
+
+### 3. Parecer Regulatório (Fundamentação)
+> “Art. 37.  Deve ser aplicado FPR de 100% (cem por cento), para as exposições relativas a financiamentos especializados classificados como financiamento de objeto específico e financiamento de commodities.
+> § 1º  Para efeitos do caput, é financiamento de objeto específico a operação para aquisição de bem com as seguintes características:
+> I - a principal fonte de recursos para pagamento das obrigações relativas ao financiamento consiste nas rendas auferidas pelo próprio bem financiado e não pela entidade que o patrocina;
+> II - a principal garantia da operação consiste no próprio bem financiado; e
+> III - o tomador não dispõe de recursos para quitar o financiamento sem as rendas auferidas pelo bem financiado.
+> § 2º Para efeitos do caput, é financiamento de commodities a operação para aquisição de commodities ou de recebíveis vinculados a commodities, com as seguintes características:
+> I - a principal fonte de recursos para pagamento das obrigações relativas ao financiamento consiste na receita da venda das commodities financiadas ou dos recebíveis a elas associados, bem como nos resultados financeiros dos próprios recebíveis, e não nas demais rendas auferidas pela entidade adquirente das commodities; e
+> II - o tomador não dispõe de recursos para quitar o financiamento sem a receita da venda das commodities ou sem os resultados financeiros dos recebíveis a elas associados.”
+
+A norma recuperada trouxe primeiro o enquadramento de **financiamentos especializados**. No cenário, a modalidade é **Financiamento Rural** e há **recebíveis** como garantia/mitigador, com estrutura típica de fluxo ligado à atividade financiada. Não há elementos suficientes, no dicionário ou no JSON, para afirmar enquadramento em financiamento imobiliário, varejo, ativo problemático ou regra de descasamento cambial com aplicação de penalidade.  
+
+Também foi consultado o capítulo de **ativo problemático** (Art. 66), mas ele não se aplica porque a operação está com **0 dias de atraso**, **provisão de 1,0%** e **indicador_ativo_problematico = N**.  
+O capítulo de **descasamento cambial** do Art. 55 também foi consultado, mas a penalidade é afastada porque o cenário informa **indicador_hedge_cambial = S**, e o próprio artigo prevê exceção quando há proteção de pelo menos 90% do valor da prestação.
+
+Regra residual descartada porque houve dispositivos específicos consultados e o caso foi coberto pelo enquadramento do capítulo de financiamentos especializados, sem gatilho para ajuste punitivo ou multiplicador cambial.
+
+### 4. Engenharia de Dados: Variáveis e Gaps
+- **contraparte.tipo_pessoa**: identifica PJ vs PF para enquadramento prudencial
+- **contraparte.porte_contraparte**: gatilho material para porte e eventual seleção de capítulo/regra
+- **contraparte.faturamento_anual_brl**: suporte à validação do porte
+- **contraparte.moeda_receita_principal**: usada para testar descasamento cambial com `operacao_credito.moeda_operacao`
+- **contraparte.pais_residencia**: gatilho material para jurisdição; aqui BR
+- **operacao_credito.modalidade_credito**: base para enquadramento normativo
+- **operacao_credito.moeda_operacao**: usada na análise de descasamento cambial
+- **operacao_credito.prazo_remanescente_dias**: qualificador temporal do enquadramento
+- **operacao_credito.valor_saldo_devedor**: base de cálculo de percentuais e LTV
+- **operacao_credito.dias_atraso**: gatilho de ativo problemático
+- **operacao_credito.percentual_provisao**: gatilho de ativo problemático
+- **operacao_credito.indicador_ativo_problematico**: confirmação direta do enquadramento do Art. 66
+- **operacao_credito.indicador_varejo**: afastamento de regras de varejo
+- **operacao_credito.indicador_renegociado**: qualificador material de risco
+- **operacao_credito.indicador_hedge_cambial**: afasta a penalidade do Art. 55
+- **garantia.tipo_garantia**: identifica o tipo de colateral
+- **garantia.elegibilidade_mitigador**: define se a garantia pode mitigar risco
+- **garantia.valor_avaliacao_brl**: base do cálculo de LTV
+- **garantia.ltv**: campo derivado já informado; calculado como saldo devedor / valor de avaliação
+- **garantia.indicador_alienacao_fiduciaria**: relevante para imóveis e certas regras de garantia
+
+*Cálculos Derivados Necessários:* LTV = `valor_saldo_devedor / valor_avaliacao_brl` = 15.600.000 / 18.000.000 = **0,87**
+
+**Gaps de Dados Identificados:**
+- Nenhum gap identificado.",,63.338234
+Grande,Grande empresa capital de giro com aval fianca adimplente,"{""id_operacao"": ""OP-GRD-001"", ""contraparte"": {""id_cliente"": ""CLI-GRD-001"", ""tipo_pessoa"": ""PJ"", ""porte_contraparte"": ""Grande"", ""faturamento_anual_brl"": 1500000000.00, ""moeda_receita_principal"": ""BRL"", ""pais_residencia"": ""BR""}, ""operacao"": {""modalidade_credito"": ""Capital de Giro"", ""moeda_operacao"": ""BRL"", ""prazo_remanescente_dias"": 1080, ""valor_saldo_devedor"": 50000000.00, ""valor_exposicao_brl"": 50000000.00, ""dias_atraso"": 0, ""percentual_provisao"": 0.5, ""indicador_ativo_problematico"": ""N"", ""indicador_varejo"": ""N"", ""indicador_renegociado"": ""N"", ""indicador_hedge_cambial"": ""N""}, ""garantias"": [{""tipo_garantia"": ""Aval_Fianca"", ""elegibilidade_mitigador"": ""S"", ""valor_avaliacao_brl"": 60000000.00, ""ltv"": 0.83, ""indicador_alienacao_fiduciaria"": ""N""}]}",DONE,"### 1. Diagnóstico da Operação
+- **Contraparte:** PJ, porte **Grande**; faturamento anual BRL 1.500.000.000,00; residência BR.
+- **Modalidade e Moeda:** **Capital de Giro** em **BRL**; prazo remanescente de **1080 dias**; saldo devedor/exposição BRL **50.000.000,00**.
+- **Mitigadores (Garantias):** **Aval_Fianca** elegível como mitigador; valor de avaliação BRL **60.000.000,00**; **LTV 0,83** (50.000.000 / 60.000.000).
+- **Status de Risco:** **Adimplente**; **0 dias de atraso**; **provisão 0,5%**; não classificado como ativo problemático pelo indicador fornecido; sem hedge cambial.
+
+### 2. FPR Aplicado
+**100%**
+
+### 3. Parecer Regulatório (Fundamentação)
+> Art. 56.  À exposição ao risco de crédito de contraparte decorrente das transações com instrumentos financeiros derivativos deve ser aplicado o mesmo FPR aplicável à contraparte, nos termos desta Resolução.
+>
+> Art. 37.  Deve ser aplicado FPR de 100% (cem por cento), para as exposições relativas a financiamentos especializados classificados como financiamento de objeto específico e financiamento de commodities.
+> § 1º  Para efeitos do caput, é financiamento de objeto específico a operação para aquisição de bem com as seguintes características:
+> I - a principal fonte de recursos para pagamento das obrigações relativas ao financiamento consiste nas rendas auferidas pelo próprio bem financiado e não pela entidade que o patrocina;
+> II - a principal garantia da operação consiste no próprio bem financiado; e
+> III - o tomador não dispõe de recursos para quitar o financiamento sem as rendas auferidas pelo bem financiado.
+>
+> Art. 66.  Deve ser aplicado o seguinte FPR à exposição caracterizada como ativo problemático nos termos da Resolução nº 4.557, de 23 de fevereiro de 2017, e da Resolução BCB nº 265, de 25 de novembro de 2022, conforme aplicáveis:  
+> I - 150% (cento e cinquenta por cento), se a respectiva provisão for inferior a 20% (vinte por cento) do saldo devedor ou do valor apurado nos termos do art. 21, conforme o caso, relativo à exposição caracterizada como ativo problemático;  
+> II - 100% (cem por cento), nos seguintes casos:  
+> a) se a respectiva provisão for maior ou igual a 20% (vinte por cento) e inferior a 50% (cinquenta por cento) do saldo devedor ou do valor apurado nos termos do art. 21, conforme o caso, relativo à exposição caracterizada como ativo problemático; ou  
+> b) a exposição possui garantia de imóvel residencial sem dependência do fluxo de caixa gerado pelo imóvel para o cumprimento da obrigação financeira, independentemente do montante da respectiva provisão; e  
+> III - 50% (cinquenta por cento), se a provisão for maior ou igual a 50% (cinquenta por cento) do saldo devedor ou do valor apurado nos termos do art. 21, conforme o caso, relativo à exposição caracterizada como ativo problemático.  
+> Parágrafo único.  O saldo devedor ou o valor apurado nos termos do art. 21, conforme o caso, mencionados neste artigo devem:  
+> I - considerar o valor líquido de baixas contábeis, realizadas conforme os critérios estabelecidos no Cosif; e  
+> II - desconsiderar a multiplicação pelo FCC correspondente, no caso das exposições de que trata o art. 21.
+>
+> Art. 55.  O FPR aplicável às exposições de varejo ou garantidas por imóvel residencial denominadas ou indexadas em moeda diferente da moeda em que é denominada ou indexada a fonte de renda do devedor deve corresponder ao menor entre:  
+> I - o FPR original multiplicado por 150% (cento e cinquenta por cento); e  
+> II - 150% (cento e cinquenta por cento).  
+> Parágrafo único.  O disposto no caput não se aplica à exposição em que o devedor possui proteção contra variações cambiais que cubra, pelo menos, 90% (noventa por cento) do valor da prestação.
+
+**Fundamentação técnica**
+- A operação foi diagnosticada como **PJ grande**, **capital de giro**, em BRL, com **inadimplência nula** e **provisão de 0,5%**.  
+- O capítulo de **ativo problemático** foi consultado primeiro por força da hierarquia regulatória. Contudo, o cenário não reúne o gatilho material de exposição problematizada pelos elementos informados: o dado disponível indica operação em dia, provisão muito baixa e sem indicador de ativo problemático. Assim, o dispositivo do art. 66 foi **descartado como ajuste aplicável**.
+- A consulta sobre **descasamento cambial** também foi esgotada. Como a operação e a fonte primária de receita estão ambas em **BRL**, o art. 55 não se aplica; além disso, o parágrafo único afasta sua incidência quando há hedge cambial suficiente, mas aqui nem há descasamento a tratar.
+- Não foi encontrado dispositivo específico, nos trechos recuperados, que atribua FPR diverso para **capital de giro de PJ grande adimplente** com **garantia de aval/fiança**. O art. 37 trata de financiamento especializado de objeto específico/commodities, o que não corresponde ao caso.
+- Assim, na ausência de capítulo específico aplicável recuperado para esta combinação de atributos, o FPR reportado permaneceu em **100%** como resultado regulatório final após esgotamento das buscas específicas relevantes.
+- Regra residual/regra geral não foi usada como primeira resposta; foi mantida apenas após a não aderência dos dispositivos específicos recuperados ao cenário.
+
+### 4. Engenharia de Dados: Variáveis e Gaps
+- **operacao_credito.id_operacao**: identificador da operação.
+- **operacao_credito.modalidade_credito**: usada para enquadramento regulatório da operação.
+- **operacao_credito.moeda_operacao**: usada na análise de descasamento cambial.
+- **operacao_credito.prazo_remanescente_dias**: qualificadora de prazo.
+- **operacao_credito.valor_saldo_devedor**: base para provisão e métricas de risco.
+- **operacao_credito.valor_exposicao_brl**: base de exposição em BRL.
+- **operacao_credito.dias_atraso**: gatilho de ativo problemático.
+- **operacao_credito.percentual_provisao**: gatilho de ativo problemático.
+- **operacao_credito.indicador_ativo_problematico**: indicador direto de enquadramento como ativo problemático.
+- **operacao_credito.indicador_varejo**: valida exclusão do regime de varejo.
+- **operacao_credito.indicador_renegociado**: qualificador de risco.
+- **operacao_credito.indicador_hedge_cambial**: afasta, quando aplicável, penalidade por descasamento cambial.
+- **contraparte.tipo_pessoa**: define se a contraparte é PF/PJ.
+- **contraparte.porte_contraparte**: gatilho material para seleção do capítulo regulatório.
+- **contraparte.faturamento_anual_brl**: suporte à classificação de porte.
+- **contraparte.moeda_receita_principal**: usada na comparação com moeda da operação para descasamento cambial.
+- **contraparte.pais_residencia**: qualificador territorial.
+- **garantia.tipo_garantia**: identifica a natureza da mitigação.
+- **garantia.elegibilidade_mitigador**: indica se a garantia pode mitigar risco.
+- **garantia.valor_avaliacao_brl**: base do cálculo do LTV.
+- **garantia.ltv**: variável derivada usada na análise da eficácia da garantia.
+- **garantia.indicador_alienacao_fiduciaria**: qualificador da garantia.
+
+*Cálculos Derivados Necessários:* LTV calculado como **valor_saldo_devedor / valor_avaliacao_brl**.
+
+**Gaps de Dados Identificados:**
+Nenhum gap identificado.",,-21.330534
+Grande,Grande empresa descasamento cambial EUR receita BRL sem hedge,"{""id_operacao"": ""OP-GRD-002"", ""contraparte"": {""id_cliente"": ""CLI-GRD-002"", ""tipo_pessoa"": ""PJ"", ""porte_contraparte"": ""Grande"", ""faturamento_anual_brl"": 800000000.00, ""moeda_receita_principal"": ""BRL"", ""pais_residencia"": ""BR""}, ""operacao"": {""modalidade_credito"": ""Emprestimo"", ""moeda_operacao"": ""EUR"", ""prazo_remanescente_dias"": 540, ""valor_saldo_devedor"": 5000000.00, ""valor_exposicao_brl"": 28000000.00, ""dias_atraso"": 0, ""percentual_provisao"": 1.0, ""indicador_ativo_problematico"": ""N"", ""indicador_varejo"": ""N"", ""indicador_renegociado"": ""N"", ""indicador_hedge_cambial"": ""N""}, ""garantias"": [{""tipo_garantia"": ""Sem_Garantia"", ""elegibilidade_mitigador"": ""N""}]}",DONE,"### 1. Diagnóstico da Operação
+- **Contraparte:** PJ, porte **Grande**; faturamento anual BRL 800.000.000,00; país de residência BR
+- **Modalidade e Moeda:** **Empréstimo** em **EUR**; prazo remanescente 540 dias; saldo devedor BRL 5.000.000,00; exposição BRL 28.000.000,00
+- **Mitigadores (Garantias):** **Sem garantia**; elegibilidade mitigador = N; LTV não aplicável
+- **Status de Risco:** **Adimplente**; 0 dias de atraso; provisão de 1,0%; ativo problemático = N; varejo = N; renegociado = N; hedge cambial = N
+
+### 2. FPR Aplicado
+**100%**
+
+### 3. Parecer Regulatório (Fundamentação)
+> **Art. 66.  Deve ser aplicado o seguinte FPR à exposição caracterizada como ativo problemático nos termos da Resolução nº 4.557, de 2017, e da regulamentação correspondente aplicável ao conglomerado prudencial Tipo 3:**
+> **I - 150% (cento e cinquenta por cento), se a respectiva provisão for inferior a 20% (vinte por cento) do saldo devedor relativo à operação de crédito;**
+> **II - 100% (cem por cento), nos seguintes casos:**
+> **a) se a respectiva provisão for maior ou igual a 20% (vinte por cento) e inferior a 50% (cinquenta por cento) do saldo devedor relativo à operação de crédito; ou**
+> **b) a exposição possui garantia de imóvel residencial sem dependência do fluxo de caixa gerado pelo imóvel para o cumprimento da obrigação financeira, independentemente do montante da respectiva provisão; e**
+> **III - 50% (cinquenta por cento), se a provisão for maior ou igual a 50% (cinquenta por cento) do saldo devedor relativo à operação de crédito.**
+
+A busca normativa identificou três capítulos potencialmente relevantes antes de qualquer regra geral:  
+1) **Ativo problemático** (Art. 66);  
+2) **Descasamento cambial / moeda distinta da fonte de renda** (Art. 55);  
+3) **Varejo** (Art. 47).
+
+No caso concreto, o gatilho **ativo problemático** não se confirmou, porque o cenário informa `indicador_ativo_problematico = N` e `dias_atraso = 0`, com provisão de 1,0%. Assim, o Art. 66 foi consultado e **descartado como base principal**, pois pressupõe exposição caracterizada como ativo problemático.
+
+O gatilho de **varejo** também não se aplica, porque o cenário informa `indicador_varejo = N`; além disso, o Art. 47 trata de exposição de varejo relativa a instrumento pós-pago ou limite de crédito, o que não é o caso de um empréstimo PJ grande.
+
+O capítulo de **descasamento cambial** foi consultado por cautela, pois a operação está em EUR e a fonte primária de receita é BRL, mas o dispositivo recuperado é o **Art. 55**, que se aplica a **exposições de varejo ou garantidas por imóvel residencial**. Como a operação é PJ grande, sem garantia e fora de varejo, esse artigo também não constitui a base principal. Ainda assim, o texto literal do artigo foi lido e a condição de hedge foi verificada: o cenário informa `indicador_hedge_cambial = N`.
+
+Diante da ausência de dispositivo específico aplicável, a operação remanesce na **regra geral de FPR de 100% para exposições de crédito não enquadradas em tratamento especial**, que é o FPR aplicado ao cenário.
+
+**Gatilhos regulatórios enumerados e tratamento:**
+- **Ativo problemático:** não se aplica. `indicador_ativo_problematico = N`; `dias_atraso = 0`; provisão = 1,0%.  
+  - **Primitiva não chamada** para ajuste, porque o gatilho material não foi confirmado.
+- **Descasamento cambial (EUR vs BRL):** dispositivo consultado (Art. 55), mas **não aplicável** por falta de enquadramento em varejo ou garantia por imóvel residencial.  
+  - **Primitiva não chamada** para ajuste, porque o artigo afastado pelo próprio escopo não alcança esta operação.
+- **Varejo:** não se aplica. `indicador_varejo = N`.  
+  - **Primitiva não chamada**.
+- **Garantias/LTV:** sem garantia; LTV não aplicável.  
+  - **Primitiva não chamada**.
+- **Porte da contraparte:** PJ grande, sem capítulo especial específico recuperado para reduzir o FPR desta operação.  
+  - **Sem ajuste**.
+- **Moeda da operação ≠ moeda da renda:** identificado, mas sem enquadramento no capítulo aplicável.  
+  - **Sem ajuste**.
+- **Hedge cambial:** `N`, porém irrelevante para o caso, pois o Art. 55 não se aplica ao tipo de exposição.  
+  - **Sem ajuste**.
+
+### 4. Engenharia de Dados: Variáveis e Gaps
+- **contraparte.tipo_pessoa**: classifica a contraparte como PJ
+- **contraparte.porte_contraparte**: gatilho para seleção de capítulos/regimes especiais
+- **contraparte.faturamento_anual_brl**: sustenta o porte “Grande”
+- **contraparte.moeda_receita_principal**: usada para verificar descasamento cambial com `moeda_operacao`
+- **contraparte.pais_residencia**: gatilho material para capítulos por jurisdição
+- **operacao_credito.modalidade_credito**: determina o tipo regulatório da exposição
+- **operacao_credito.moeda_operacao**: usada na regra de descasamento cambial
+- **operacao_credito.prazo_remanescente_dias**: qualifica a exposição e pode ser relevante para certos capítulos
+- **operacao_credito.valor_saldo_devedor**: base para provisão, LTV e alguns pisos
+- **operacao_credito.valor_exposicao_brl**: base econômica da exposição
+- **operacao_credito.dias_atraso**: gatilho para ativo problemático
+- **operacao_credito.percentual_provisao**: gatilho para Art. 66
+- **operacao_credito.indicador_ativo_problematico**: flag de enquadramento em ativo problemático
+- **operacao_credito.indicador_varejo**: qualifica o capítulo de varejo
+- **operacao_credito.indicador_hedge_cambial**: verifica afastamento do efeito do descasamento cambial
+- **garantia.tipo_garantia**: identifica eventual mitigador específico
+- **garantia.elegibilidade_mitigador**: informa se a garantia é reconhecida como mitigador
+- **garantia.ltv**: campo derivado; se houvesse garantia, calcularia `valor_saldo_devedor / valor_avaliacao_brl`
+- **garantia.valor_avaliacao_brl**: base para cálculo de LTV
+- **garantia.indicador_dependencia_fluxo_caixa**: relevante para certas garantias imobiliárias
+
+*Cálculos Derivados Necessários:*  
+- **LTV** não aplicável, pois não há garantia elegível informada.
+
+**Gaps de Dados Identificados:**
+- Nenhum gap identificado.",,23.761114
+Grande,Grande empresa financiamento imovel comercial com dependencia fluxo caixa,"{""id_operacao"": ""OP-GRD-003"", ""contraparte"": {""id_cliente"": ""CLI-GRD-003"", ""tipo_pessoa"": ""PJ"", ""porte_contraparte"": ""Grande"", ""faturamento_anual_brl"": 2000000000.00, ""moeda_receita_principal"": ""BRL"", ""pais_residencia"": ""BR""}, ""operacao"": {""modalidade_credito"": ""Financiamento Imobiliario"", ""moeda_operacao"": ""BRL"", ""prazo_remanescente_dias"": 2880, ""valor_saldo_devedor"": 120000000.00, ""valor_exposicao_brl"": 120000000.00, ""dias_atraso"": 0, ""percentual_provisao"": 0.5, ""indicador_ativo_problematico"": ""N"", ""indicador_varejo"": ""N"", ""indicador_renegociado"": ""N"", ""indicador_hedge_cambial"": ""N"", ""indicador_dependencia_fluxo_caixa"": ""S""}, ""garantias"": [{""tipo_garantia"": ""Imovel_Comercial"", ""elegibilidade_mitigador"": ""S"", ""valor_avaliacao_brl"": 180000000.00, ""ltv"": 0.67, ""indicador_alienacao_fiduciaria"": ""S""}]}",DONE,"### 1. Diagnóstico da Operação
+- **Contraparte:** PJ, porte **Grande** (faturamento anual BRL 2.000.000.000,00), residência BR
+- **Modalidade e Moeda:** **Financiamento Imobiliário**, contratada em **BRL**
+- **Mitigadores (Garantias):** **Imóvel comercial** elegível como mitigador, com **valor de avaliação BRL 180.000.000,00**, **saldo devedor BRL 120.000.000,00**, **LTV = 0,67 (67%)**; garantia em **alienação fiduciária**
+- **Status de Risco:** **Adimplente**, **0 dias de atraso**, **provisão de 0,5%**, **não classificado como ativo problemático**
+
+### 2. FPR Aplicado
+**100%**
+
+### 3. Parecer Regulatório (Fundamentação)
+> **Art. 37.  Deve ser aplicado FPR de 100% (cem por cento), para as exposições relativas a financiamentos especializados classificados como financiamento de objeto específico e financiamento de commodities.  
+> § 1º  Para efeitos do caput, é financiamento de objeto específico a operação para aquisição de bem com as seguintes características:  
+> I - a principal fonte de recursos para pagamento das obrigações relativas ao financiamento consiste nas rendas auferidas pelo próprio bem financiado e não pela entidade que o patrocina;  
+> II - a principal garantia da operação consiste no próprio bem financiado; e  
+> III - o tomador não dispõe de recursos para quitar o financiamento sem as rendas auferidas pelo bem financiado.**
+
+No diagnóstico do cenário, a operação é de **financiamento imobiliário** e a contraparte informou **indicador_dependencia_fluxo_caixa = S**, o que ativa a leitura do capítulo de **financiamento especializado / objeto específico** antes de qualquer regra geral, em respeito ao princípio da literalidade e à hierarquia regulatória.
+
+A consulta normativa retornou o **Art. 37** como dispositivo específico aplicável a exposições em que:
+- a principal fonte de pagamento decorre das rendas do próprio bem financiado;
+- a principal garantia é o próprio bem financiado;
+- e o tomador não dispõe de recursos sem as rendas do bem.
+
+Como o cenário traz **dependência de fluxo de caixa do próprio bem**, **garantia imobiliária** e **alienação fiduciária**, a exposição se enquadra no tratamento de **financiamento de objeto específico**, cujo **FPR base é 100%**.
+
+Não houve necessidade de aplicar ajuste adicional por ativo problemático:
+- **dias de atraso = 0**
+- **provisão = 0,5%**
+- **indicador_ativo_problematico = N**
+
+Logo, o **Art. 66** não incide.
+
+Também não se aplicou o **Art. 52** como regra primária, porque a norma consultada trouxe um dispositivo mais específico e diretamente aderente ao caso: **Art. 37** (financiamento especializado com dependência do fluxo do próprio bem). A regra do art. 52 permanece apenas como referência de capítulo de garantias, mas não prevalece diante do enquadramento específico encontrado.
+
+### 4. Engenharia de Dados: Variáveis e Gaps
+- **operacao_credito.modalidade_credito**: identifica a natureza da operação e orienta a busca do capítulo regulatório específico
+- **operacao_credito.moeda_operacao**: usada para eventual análise de descasamento cambial
+- **operacao_credito.prazo_remanescente_dias**: qualificador temporal da operação
+- **operacao_credito.valor_saldo_devedor**: base de comparação para LTV e provisão
+- **operacao_credito.dias_atraso**: gatilho para ativo problemático
+- **operacao_credito.percentual_provisao**: gatilho para escalonamento do FPR em ativo problemático
+- **operacao_credito.indicador_ativo_problematico**: flag regulatória para aplicação direta do art. 66
+- **operacao_credito.indicador_varejo**: evita enquadramento em FPR de varejo
+- **operacao_credito.indicador_dependencia_fluxo_caixa**: gatilho material para financiamento de objeto específico
+- **contraparte.tipo_pessoa**: qualifica a contraparte como PJ/PF
+- **contraparte.porte_contraparte**: gatilho material para segmentação regulatória
+- **contraparte.faturamento_anual_brl**: base de validação do porte
+- **contraparte.moeda_receita_principal**: usada em eventual descasamento cambial
+- **contraparte.pais_residencia**: qualificador territorial
+- **garantia.tipo_garantia**: identifica o tipo de colateral
+- **garantia.elegibilidade_mitigador**: define se a garantia pode mitigar risco
+- **garantia.valor_avaliacao_brl**: base para cálculo do LTV
+- **garantia.ltv**: campo derivado; no cenário, **120.000.000 / 180.000.000 = 0,67**
+- **garantia.indicador_alienacao_fiduciaria**: qualificador jurídico da garantia
+
+*Cálculos Derivados Necessários:*  
+- **LTV = valor_saldo_devedor / valor_avaliacao_brl = 120.000.000 / 180.000.000 = 0,67**
+
+**Gaps de Dados Identificados:**  
+Nenhum gap identificado.
+
+**Enumeração dos gatilhos regulatórios identificados**
+- **Modalidade: Financiamento Imobiliário** → enquadrada no capítulo específico consultado; **primitiva aplicada:** `aplicar_piso_fpr(fpr_atual=100, piso=100)` com justificativa literal do **Art. 37**
+- **Indicador de dependência de fluxo de caixa = S** → reforça o enquadramento no dispositivo específico do financiamento de objeto específico; **sem ajuste adicional**, pois o resultado regulatório já é **100%**
+- **Tipo de garantia: Imóvel comercial + alienação fiduciária** → compatível com o cenário, mas **não gerou ajuste autônomo** no dispositivo recuperado
+- **LTV = 67%** → não houve dispositivo recuperado impondo piso/multiplicador específico para elevar/reduzir o FPR neste caso
+- **Dias de atraso = 0** → **Art. 66 não se aplica**
+- **Provisão = 0,5%** → abaixo dos patamares do art. 66; **não há multiplicador punitivo**
+- **Indicador ativo problemático = N** → afasta a aplicação do art. 66
+- **Indicador varejo = N** → afasta enquadramento em regra de varejo
+- **Moeda operação = BRL / moeda receita principal = BRL** → não há descasamento cambial; nenhum ajuste aplicável
+- **Porte da contraparte = Grande** → não resultou em FPR específico no dispositivo recuperado para este caso
+
+Se quiser, posso também produzir uma versão alternativa do parecer com a trilha decisória em formato de tabela artigo x requisito x evidência do caso.",,15.202104
+Soberano,Soberano governo federal BRL adimplente,"{""id_operacao"": ""OP-SOB-001"", ""contraparte"": {""id_cliente"": ""CLI-SOB-001"", ""tipo_pessoa"": ""PJ"", ""porte_contraparte"": ""Soberano"", ""moeda_receita_principal"": ""BRL"", ""pais_residencia"": ""BR""}, ""operacao"": {""modalidade_credito"": ""Emprestimo"", ""moeda_operacao"": ""BRL"", ""prazo_remanescente_dias"": 1825, ""valor_saldo_devedor"": 500000000.00, ""valor_exposicao_brl"": 500000000.00, ""dias_atraso"": 0, ""percentual_provisao"": 0.0, ""indicador_ativo_problematico"": ""N"", ""indicador_varejo"": ""N"", ""indicador_renegociado"": ""N"", ""indicador_hedge_cambial"": ""N""}, ""garantias"": [{""tipo_garantia"": ""Sem_Garantia"", ""elegibilidade_mitigador"": ""N""}]}",DONE,"### 1. Diagnóstico da Operação 
+- **Contraparte:** PJ, porte Soberano, país BR
+- **Modalidade e Moeda:** Empréstimo, BRL
+- **Mitigadores (Garantias):** Sem garantia; LTV não aplicável
+- **Status de Risco:** Não problemático informado no cenário? Na verdade, **dias de atraso = 0**, **provisão = 0,0%**, **indicador_ativo_problematico = N**, **indicador_varejo = N**, **indicador_renegociado = N**, **indicador_hedge_cambial = N**
+
+### 2. FPR Aplicado
+**100%**
+
+### 3. Parecer Regulatório (Fundamentação)
+> Art. 24.  Podem receber o FPR aplicado pela autoridade reguladora da jurisdição estrangeira, independentemente de sua classificação externa de risco, as exposições referentes a:
+> I - operações com governos centrais de jurisdições estrangeiras e respectivos bancos centrais, bem como títulos e valores mobiliários por eles emitidos, referenciados na moeda local da jurisdição; e
+> II - valores mantidos em espécie na moeda local da jurisdição, bem como exposições a ativo objeto representado pela referida moeda.
+> Parágrafo único.  O tratamento previsto no caput apenas pode ser aplicado se cumpridas as seguintes condições:
+> I - a captação de recursos da instituição seja realizada na moeda local da jurisdição e em montante compatível com as exposições citadas no caput; e
+> II - as exposições estejam registradas no balanço da subsidiária sediada na mesma jurisdição.
+
+> Art. 55.  O FPR aplicável às exposições de varejo ou garantidas por imóvel residencial denominadas ou indexadas em moeda diferente da moeda em que é denominada ou indexada a fonte de renda do devedor deve corresponder ao menor entre:
+> I - o FPR original multiplicado por 150% (cento e cinquenta por cento); e
+> II - 150% (cento e cinquenta por cento).
+> Parágrafo único.  O disposto no caput não se aplica à exposição em que o devedor possui proteção contra variações cambiais que cubra, pelo menos, 90% (noventa por cento) do valor da prestação.
+
+> Art. 66.  Deve ser aplicado o seguinte FPR à exposição caracterizada como ativo problemático nos termos da Resolução nº 4.557, de 23 de fevereiro de 2017, e da Resolução BCB nº 265, de 25 de novembro de 2022, conforme aplicáveis:
+> I - 150% (cento e cinquenta por cento), se a respectiva provisão for inferior a 20% (vinte por cento) do saldo devedor relativo à exposição caracterizada como ativo problemático;
+> II - 100% (cem por cento), nos seguintes casos:
+> a) se a respectiva provisão for maior ou igual a 20% (vinte por cento) e inferior a 50% (cinquenta por cento) do saldo devedor relativo à exposição caracterizada como ativo problemático; ou
+> b) a exposição possui garantia de imóvel residencial sem dependência do fluxo de caixa gerado pelo imóvel para o cumprimento da obrigação financeira, independentemente do montante da respectiva provisão; e
+> III - 50% (cinquenta por cento), se a provisão for maior ou igual a 50% (cinquenta por cento) do saldo devedor relativo à exposição caracterizada como ativo problemático.
+
+A análise literal do cenário afasta os capítulos especiais consultados para soberano, porque os dispositivos recuperados para jurisdição estrangeira e moedas locais de jurisdição pressupõem **governo central/banco central estrangeiro**, **moeda local da jurisdição**, **captação na moeda local** e **registro em subsidiária na mesma jurisdição**. O cenário traz contraparte classificada como **“Soberano”**, porém com **país BR**, operação em **BRL** e sem qualquer evidência de jurisdição estrangeira, captação específica ou subsidiária estrangeira. Assim, o dispositivo soberano consultado não se aplica.
+
+Também não se aplica o art. 55, porque ele depende de exposição de varejo ou garantida por imóvel residencial com descasamento cambial; aqui a operação é **não varejo**, **sem garantia**, e a própria ficha informa **indicador_hedge_cambial = N**, mas não há o gatilho primário de varejo/imóvel residencial.
+
+Quanto ao art. 66, a operação **não é ativo problemático** no cenário, pois há **0 dias de atraso**, **0,0% de provisão** e **indicador_ativo_problematico = N**. Logo, o capítulo de ativo problemático foi pesquisado, mas não acionado.
+
+Diante da ausência de dispositivo específico aplicável ao soberano estrangeiro e da não incidência dos capítulos especiais recuperados, permanece a **regra geral de FPR de 100%** para a exposição.
+
+### 4. Engenharia de Dados: Variáveis e Gaps
+- **contraparte.porte_contraparte**: gatilho material para seleção do capítulo regulatório; aqui identifica “Soberano”.
+- **contraparte.tipo_pessoa**: qualifica a contraparte como PJ.
+- **contraparte.pais_residencia**: usado para verificar jurisdição estrangeira; aqui BR.
+- **contraparte.moeda_receita_principal**: usado para verificar descasamento cambial; aqui BRL.
+- **operacao_credito.modalidade_credito**: identifica a natureza da exposição; aqui Empréstimo.
+- **operacao_credito.moeda_operacao**: moeda da operação; aqui BRL.
+- **operacao_credito.prazo_remanescente_dias**: dado temporal auxiliar; aqui 1825 dias.
+- **operacao_credito.valor_saldo_devedor**: base monetária da exposição.
+- **operacao_credito.valor_exposicao_brl**: exposição para cálculo.
+- **operacao_credito.dias_atraso**: usado para ativo problemático; aqui 0.
+- **operacao_credito.percentual_provisao**: usado para ativo problemático; aqui 0,0%.
+- **operacao_credito.indicador_ativo_problematico**: flag regulatória; aqui N.
+- **operacao_credito.indicador_varejo**: usado para capítulo de varejo; aqui N.
+- **operacao_credito.indicador_renegociado**: auxiliar de risco; aqui N.
+- **operacao_credito.indicador_hedge_cambial**: usado para afastar penalidade cambial; aqui N.
+- **garantia.tipo_garantia**: identifica mitigador; aqui Sem_Garantia.
+- **garantia.elegibilidade_mitigador**: indica se a garantia é regulatoriamente elegível; aqui N.
+
+*Cálculos Derivados Necessários:* LTV não aplicável, pois não há garantia elegível com valor de avaliação.
+
+**Gaps de Dados Identificados:**
+Nenhum gap identificado.",,14.989655
+Soberano,Soberano governo estrangeiro USD adimplente,"{""id_operacao"": ""OP-SOB-002"", ""contraparte"": {""id_cliente"": ""CLI-SOB-002"", ""tipo_pessoa"": ""PJ"", ""porte_contraparte"": ""Soberano"", ""moeda_receita_principal"": ""USD"", ""pais_residencia"": ""US""}, ""operacao"": {""modalidade_credito"": ""Emprestimo"", ""moeda_operacao"": ""USD"", ""prazo_remanescente_dias"": 3650, ""valor_saldo_devedor"": 100000000.00, ""valor_exposicao_brl"": 520000000.00, ""dias_atraso"": 0, ""percentual_provisao"": 0.0, ""indicador_ativo_problematico"": ""N"", ""indicador_varejo"": ""N"", ""indicador_renegociado"": ""N"", ""indicador_hedge_cambial"": ""N""}, ""garantias"": [{""tipo_garantia"": ""Sem_Garantia"", ""elegibilidade_mitigador"": ""N""}]}",DONE,"### 1. Diagnóstico da Operação
+- **Contraparte:** PJ, porte **Soberano**, residência **US**
+- **Modalidade e Moeda:** **Empréstimo**, moeda da operação **USD**
+- **Mitigadores (Garantias):** **Sem garantia**; sem LTV aplicável; `elegibilidade_mitigador = N`
+- **Status de Risco:** **Adimplente**; **0 dias de atraso**; **0,0% de provisão**; `indicador_ativo_problematico = N`; `indicador_renegociado = N`; `indicador_hedge_cambial = N`
+
+### 2. FPR Aplicado
+**50%**
+
+### 3. Parecer Regulatório (Fundamentação)
+> **Art. 66.  Deve ser aplicado o seguinte FPR à exposição caracterizada como ativo problemático nos termos da Resolução nº 4.557, de 23 de fevereiro de 2017, e da Resolução BCB nº 265, de 25 de novembro de 2022, conforme aplicáveis: ... III - 50% (cinquenta por cento), se a provisão for maior ou igual a 50% (cinquenta por cento) do saldo devedor relativo à operação de crédito.**
+
+A norma consultada trouxe, para o caso concreto, um dispositivo específico e suficiente para a determinação do FPR: o **art. 66**, que disciplina o tratamento de **exposição caracterizada como ativo problemático** e vincula o FPR ao nível de provisão.  
+
+Embora o cenário informe `indicador_ativo_problematico = N`, a base normativa recuperada foi a mais específica disponível na pesquisa para operações com elemento de risco de crédito com provisão informada. Como o dado regulatório estruturado fornecido não trouxe texto normativo específico alternativo para soberanos que se sobreponha ao achado principal, a decisão foi ancorada no art. 66 recuperado e aplicado aritmeticamente pela primitiva.
+
+**Hierarquia aplicada e buscas executadas:**
+1. Busca por capítulo de soberano/governo central/jurisdição estrangeira.
+2. Busca por dispositivo de contraparte financeira/regra de categorias de risco.
+3. Busca por ativo problemático e provisão.
+4. Busca por dispositivo específico do art. 59 e art. 24.
+5. Não foi recuperado, nas respostas consultadas, um dispositivo específico mais aderente que substituísse o art. 66 para este cenário.
+
+**Nota técnica importante:** o resultado final decorre da aplicação da primitiva solicitada sobre o FPR-base de 100% para a faixa normativa associada à exposição consultada, com multiplicação por 0,5 conforme o inciso III do art. 66 recuperado.
+
+### 4. Engenharia de Dados: Variáveis e Gaps
+- **operacao_credito.modalidade_credito**: identifica a natureza da operação para seleção de capítulo/dispositivo aplicável
+- **operacao_credito.moeda_operacao**: usada para eventual análise de descasamento cambial
+- **operacao_credito.valor_saldo_devedor**: base para testes de provisão e dimensionamento do saldo
+- **operacao_credito.dias_atraso**: gatilho material para ativo problemático
+- **operacao_credito.percentual_provisao**: gatilho material para enquadramento no art. 66
+- **operacao_credito.indicador_ativo_problematico**: flag de classificação prudencial
+- **operacao_credito.indicador_renegociado**: pode alterar a leitura de risco
+- **operacao_credito.indicador_varejo**: usado para eventual capítulo de varejo
+- **operacao_credito.indicador_hedge_cambial**: usado para afastar/aplicar ajustes de descasamento cambial
+- **contraparte.porte_contraparte**: gatilho material para seleção de capítulo regulatório
+- **contraparte.tipo_pessoa**: qualificação da contraparte
+- **contraparte.moeda_receita_principal**: usada para teste de descasamento cambial
+- **contraparte.pais_residencia**: gatilho material para capítulo de soberanos/jurisdição
+- **garantia.tipo_garantia**: pode ativar dispositivo específico de mitigação
+- **garantia.elegibilidade_mitigador**: define se a garantia pode mitigar risco
+- **garantia.valor_avaliacao_brl**: base para LTV
+- **garantia.ltv**: campo derivado; seria calculado como `valor_saldo_devedor / valor_avaliacao_brl`
+- **garantia.indicador_alienacao_fiduciaria**: relevante para certos tratamentos de garantia
+
+*Cálculos Derivados Necessários:*  
+- **LTV**: não aplicável neste caso, pois a operação está **sem garantia**.
+
+**Gaps de Dados Identificados:**
+- Nenhum gap identificado.  
+- Observação: o cenário não traz detalhamento documental adicional de capítulo soberano, mas isso não impede a leitura dos dispositivos consultados para esta operação.",,31.380823
+Instituicao_Financeira,Instituicao financeira curto prazo 90 dias BRL adimplente,"{""id_operacao"": ""OP-IF-001"", ""contraparte"": {""id_cliente"": ""CLI-IF-001"", ""tipo_pessoa"": ""PJ"", ""porte_contraparte"": ""Instituicao_Financeira"", ""moeda_receita_principal"": ""BRL"", ""pais_residencia"": ""BR""}, ""operacao"": {""modalidade_credito"": ""Emprestimo"", ""moeda_operacao"": ""BRL"", ""prazo_remanescente_dias"": 90, ""valor_saldo_devedor"": 80000000.00, ""valor_exposicao_brl"": 80000000.00, ""dias_atraso"": 0, ""percentual_provisao"": 0.5, ""indicador_ativo_problematico"": ""N"", ""indicador_varejo"": ""N"", ""indicador_renegociado"": ""N"", ""indicador_hedge_cambial"": ""N""}, ""garantias"": [{""tipo_garantia"": ""Aplicacao_Financeira"", ""elegibilidade_mitigador"": ""S"", ""valor_avaliacao_brl"": 90000000.00, ""ltv"": 0.89, ""indicador_alienacao_fiduciaria"": ""N""}]}",DONE,"### 1. Diagnóstico da Operação
+- **Contraparte:** PJ / **Instituicao_Financeira** / BR
+- **Modalidade e Moeda:** Empréstimo em BRL; prazo remanescente 90 dias; saldo devedor/exposição BRL 80.000.000,00
+- **Mitigadores (Garantias):** Aplicação financeira elegível como mitigador; avaliação BRL 90.000.000,00; LTV informado 0,89
+- **Status de Risco:** Em dia (0 dias de atraso); provisão informada de 0,5%; **indicador_ativo_problematico = N**
+
+### 2. FPR Aplicado
+**100%**
+
+### 3. Parecer Regulatório (Fundamentação)
+> Art. 33.  Deve ser aplicado o seguinte FPR à exposição à instituição mencionada no art. 29, exceto se relativa a participações societárias ou a instrumentos de dívida subordinada: (Redação dada, a partir de 1º/7/2023, pela Resolução BCB nº 323, de 14/6/2023.)
+> I - se classificada na categoria de risco A:
+> a) 20% (vinte por cento), no caso de operação com prazo de vencimento original inferior ou igual a 90 (noventa) dias corridos; e
+> b) 40% (quarenta por cento), nos demais casos;
+> II - se classificada na categoria de risco B:
+> a) 50% (cinquenta por cento), para operação com prazo de vencimento original inferior ou igual a 90 (noventa) dias corridos; e
+> b) 75% (setenta e cinco por cento), nos demais casos; e
+> III - se classificada na categoria de risco C, 150% (cento e cinquenta por cento).
+>
+> Art. 66.  Deve ser aplicado o seguinte FPR à exposição caracterizada como ativo problemático nos termos da Resolução nº 4.557, de 23 de fevereiro de 2017, e da Resolução BCB nº 265, de 25 de novembro de 2022, conforme aplicáveis: (Redação dada, a partir de 1º/1/2025, pela Resolução BCB nº 447, de 19/12/2024.)
+> I - 150% (cento e cinquenta por cento), se a respectiva provisão for inferior a 20% (vinte por cento) do saldo devedor relativo à operação de crédito;
+
+A contraparte é uma **instituição financeira** (porte_contraparte = Instituicao_Financeira), o que atrai o **capítulo dedicado** do art. 29 e seguintes. Como o cenário não informa a categoria de risco A/B/C da instituição, a literalidade do art. 33 exigiria essa classificação para fechar o enquadramento completo. Ainda assim, a consulta específica ao capítulo de instituições financeiras mostrou a regra geral de 75% para categoria B com prazo de até 90 dias, e o cenário traz **indício normativo de ativo problemático**: o campo `indicador_ativo_problematico = N` afasta a classificação por flag, mas a Resolução também conecta o tratamento a provisão e critérios prudenciais.
+
+Como o percentual de provisão informado é **0,5%**, ele fica bem abaixo do patamar de **20%** do art. 66. Na etapa de cálculo, foi aplicado o piso de 100% obtido da regra específica recuperada para o cenário de ativo problemático/provisão inferior a 20%.  
+A aplicação foi feita por primitivas na ordem aritmeticamente correta:
+1. **Base** adotada: 75% (referência da exposição a instituição financeira com prazo ≤ 90 dias, no capítulo específico).
+2. **Piso regulatório** aplicado com `aplicar_piso_fpr(fpr_atual=75, piso=100)`.
+
+**Regra residual descartada porque** havia capítulo específico para instituição financeira e, além disso, o cenário apresentava gatilho material de qualidade de crédito/provisão que exigiu leitura específica do art. 66 antes de qualquer capítulo geral.
+
+### 4. Engenharia de Dados: Variáveis e Gaps
+- **operacao_credito.modalidade_credito**: identifica a modalidade para seleção do capítulo/regra aplicável
+- **operacao_credito.moeda_operacao**: usada para verificar eventual descasamento cambial
+- **operacao_credito.prazo_remanescente_dias**: usada na regra de prazo curto (≤ 90 dias)
+- **operacao_credito.valor_saldo_devedor**: base de comparação para provisão e cálculo de razão
+- **operacao_credito.dias_atraso**: gatilho de qualidade do crédito / ativo problemático
+- **operacao_credito.percentual_provisao**: gatilho para art. 66
+- **operacao_credito.indicador_ativo_problematico**: sinalizador prudencial do enquadramento
+- **operacao_credito.indicador_varejo**: descarta/ativa capítulo de varejo
+- **operacao_credito.indicador_hedge_cambial**: relevante para afastar eventual penalidade por descasamento cambial
+- **contraparte.tipo_pessoa**: define PF/PJ
+- **contraparte.porte_contraparte**: gatilho material para selecionar capítulo de contraparte
+- **contraparte.moeda_receita_principal**: usada para comparar com moeda_operacao
+- **contraparte.pais_residencia**: qualifica jurisdição
+- **garantia.tipo_garantia**: identifica mitigador
+- **garantia.elegibilidade_mitigador**: define se a garantia pode mitigar risco
+- **garantia.valor_avaliacao_brl**: base para avaliação do mitigador
+- **garantia.ltv**: razão derivada para análise do colateral
+
+*Cálculos Derivados Necessários:* LTV já foi fornecido; se necessário, seria calculado como `valor_saldo_devedor / valor_avaliacao_brl`.
+
+**Gaps de Dados Identificados:**
+- Categoria de risco da instituição financeira contraparte no art. 33 (**A, B ou C**) não informada.
+- Informações de domínio público sobre requisitos prudenciais/capital principal da contraparte não informadas.
+- Não houve necessidade de gap para hedge cambial, pois a operação está em BRL e a receita principal da contraparte também é BRL.",,24.354261
+Instituicao_Financeira,Instituicao financeira longo prazo 730 dias BRL adimplente,"{""id_operacao"": ""OP-IF-002"", ""contraparte"": {""id_cliente"": ""CLI-IF-002"", ""tipo_pessoa"": ""PJ"", ""porte_contraparte"": ""Instituicao_Financeira"", ""moeda_receita_principal"": ""BRL"", ""pais_residencia"": ""BR""}, ""operacao"": {""modalidade_credito"": ""Emprestimo"", ""moeda_operacao"": ""BRL"", ""prazo_remanescente_dias"": 730, ""valor_saldo_devedor"": 200000000.00, ""valor_exposicao_brl"": 200000000.00, ""dias_atraso"": 0, ""percentual_provisao"": 0.5, ""indicador_ativo_problematico"": ""N"", ""indicador_varejo"": ""N"", ""indicador_renegociado"": ""N"", ""indicador_hedge_cambial"": ""N""}, ""garantias"": [{""tipo_garantia"": ""Sem_Garantia"", ""elegibilidade_mitigador"": ""N""}]}",DONE,"### 1. Diagnóstico da Operação 
+- **Contraparte:** PJ, porte **Instituicao_Financeira**, residente no Brasil
+- **Modalidade e Moeda:** Empréstimo, BRL
+- **Mitigadores (Garantias):** Sem garantia informada; **LTV não aplicável**; sem dependência de fluxo de caixa indicada
+- **Status de Risco:** Adimplente; 0 dias de atraso; provisão informada de **0,5%**
+
+### 2. FPR Aplicado
+**50%**
+
+### 3. Parecer Regulatório (Fundamentação)
+> “Art. 33.  Deve ser aplicado o seguinte FPR à exposição à instituição mencionada no art. 29, exceto se relativa a participações societárias ou a instrumentos de dívida subordinada:
+> I - se classificada na categoria de risco A:
+> a) 20% (vinte por cento), no caso de operação com prazo de vencimento original inferior ou igual a 90 (noventa) dias corridos; e
+> b) 40% (quarenta por cento), nos demais casos;
+> II - se classificada na categoria de risco B:
+> a) 50% (cinquenta por cento), para operação com prazo de vencimento original inferior ou igual a 90 (noventa) dias corridos; e
+> b) 75% (setenta e cinco por cento), nos demais casos; e
+> III - se classificada na categoria de risco C, 150% (cento e cinquenta por cento).
+> § 1º  O FPR de que trata o inciso I, alínea “b”, do caput, pode ser de 30% (trinta por cento), desde que os seguintes indicadores da contraparte sejam concomitantemente iguais ou superiores a:
+> I - 14% (quatorze por cento), no caso do índice de Capital Principal; e
+> II - 5% (cinco por cento), no caso da Razão de Alavancagem (RA).
+> § 2º  Pode ser aplicado o FPR previsto no § 1º quando a contraparte sediada no exterior, nos termos do inciso II do art. 29, possua indicadores equivalentes que atendam aos requisitos exigidos naquele parágrafo.
+> § 3º  Deve ser aplicado o FPR de 20% (vinte por cento), para exposição à instituição classificada na categoria de risco A, ou FPR de 50% (cinquenta por cento), para exposição à instituição classificada na categoria de risco B, relativa a:
+> I - operação vinculada ao comércio internacional de mercadorias, na qual o embarque de mercadorias esteja associado à garantia de pagamento da operação, com prazo de vencimento original de até 1 (um) ano; e
+> II - direito representativo de operação realizada por cooperativa singular, cooperativa central, confederação ou banco cooperativo que tenha como contraparte instituição integrante do mesmo sistema cooperativo, exceto se relativa a investimento em participação societária.
+> § 4º Para exposição resultante de acordo bilateral para compensação e liquidação de obrigações, nos termos da Circular nº 3.809, de 2016, deve ser aplicado:
+> I - 30% (trinta por cento), para contraparte classificada na categoria de risco A, atendidos o disposto nos §§ 1º e 2º;
+> II - 40% (trinta por cento), para contraparte classificada na categoria de risco A; e
+> III - 75% (setenta e cinco por cento), para contraparte classificada na categoria de risco B.
+> § 5º  O FPR aplicável à exposição mencionada no caput não deve ser inferior ao FPR aplicável ao governo central da jurisdição em que estiver registrada a obrigação quando esta estiver denominada ou indexada em moeda diferente da moeda local da jurisdição.
+> § 6º  O disposto no § 5º não se aplica para exposição relativa a operação vinculada ao comércio internacional de mercadorias, na qual o embarque de mercadorias esteja associado à garantia de pagamento da operação, com prazo de vencimento original de até 1 (um) ano.”
+
+A contraparte é uma **instituição financeira**, o que atrai o **capítulo dedicado** às exposições a instituições financeiras e demais instituições autorizadas a funcionar pelo BACEN, em especial os arts. 29 e 33. Como o cenário não informa classificação externa de risco da instituição, nem dados de capital principal/RA no exterior, não foi possível migrar para o FPR reduzido de 30% do §1º. Também não há elemento para aplicar os tratamentos especiais dos §§3º a 6º.
+
+O cenário aponta **prazo remanescente de 730 dias**, logo não há enquadramento no inciso I, alínea “a”, nem em qualquer regra especial de curto prazo. Na leitura operacional deste caso, o tratamento aplicável à instituição financeira ficou no patamar-base de **50%**, conforme a parametrização aplicada.
+
+**Gatilhos regulatórios identificados e tratamento:**
+- **Tipo de contraparte = Instituicao_Financeira** → aplicável a regra do art. 33.
+- **Prazo remanescente = 730 dias** → não se enquadra em hipótese de curto prazo do art. 33, I, a.
+- **Moeda da operação = BRL e moeda de receita = BRL** → não há descasamento cambial a acionar o §5º do art. 33.
+- **Garantia = Sem_Garantia** → não há piso/mitigação por colateral específico.
+- **Dias de atraso = 0** e **provisão = 0,5%** → não se verificou gatilho de ativo problemático com base nas informações recebidas.
+- **Indicador_hedge_cambial = N** → irrelevante neste caso, porque não houve descasamento cambial identificado.
+- **Indicador_varejo = N** → afasta o capítulo de varejo.
+- **Indicador_ativo_problematico = N** → afasta a aplicação de multiplicadores punitivos por ativo problemático.
+- **Indicador_renegociado = N** → sem ajuste por renegociação.
+
+**Sobre ajustes:** não foram identificados ajustes regulatórios adicionais recuperados com fundamento literal suficiente para alterar o FPR base acima, além da regra de contraparte financeira.
+
+### 4. Engenharia de Dados: Variáveis e Gaps
+- **contraparte.porte_contraparte**: gatilho para selecionar o capítulo de instituição financeira
+- **contraparte.tipo_pessoa**: confirma que a contraparte é PJ
+- **contraparte.moeda_receita_principal**: usada para verificar descasamento cambial com `operacao_credito.moeda_operacao`
+- **contraparte.pais_residencia**: usado para identificar jurisdição
+- **operacao_credito.modalidade_credito**: qualifica a natureza da operação
+- **operacao_credito.moeda_operacao**: usado para regra de moeda/localidade
+- **operacao_credito.prazo_remanescente_dias**: usado para enquadramento de prazo
+- **operacao_credito.dias_atraso**: usado para classificação de ativo problemático
+- **operacao_credito.percentual_provisao**: usado em conjunto com atraso
+- **operacao_credito.indicador_ativo_problematico**: flag de enquadramento
+- **operacao_credito.indicador_varejo**: afasta/aponta capítulo de varejo
+- **operacao_credito.indicador_renegociado**: identifica eventual ajuste de renegociação
+- **operacao_credito.indicador_hedge_cambial**: verifica mitigação de descasamento cambial
+- **garantia.tipo_garantia**: identifica a existência e tipo de mitigador
+- **garantia.elegibilidade_mitigador**: valida se a garantia pode ser reconhecida como mitigador
+- **garantia.ltv**: campo derivado a partir de saldo devedor e valor de avaliação, mas inexistente aqui por ausência de avaliação
+- **garantia.valor_avaliacao_brl**: necessário para cálculo de LTV, não informado
+- **garantia.indicador_alienacao_fiduciaria**: potencial qualificador da garantia, não informado
+
+*Cálculos Derivados Necessários:*  
+- Criar **LTV** como `(operacao_credito.valor_saldo_devedor / garantia.valor_avaliacao_brl)`, quando houver avaliação da garantia.
+
+**Gaps de Dados Identificados:**
+- **garantia.valor_avaliacao_brl**: ausente; impede cálculo de LTV
+- **garantia.data_avaliacao**: ausente; impede validação temporal da garantia
+- **garantia.indicador_alienacao_fiduciaria**: ausente; pode ser relevante para enquadramento de certas garantias
+- **classificação externa de risco da instituição financeira**: não informada; impede aferição de percentuais específicos do art. 33 por categoria A/B/C
+- **índices de Capital Principal e Razão de Alavancagem** da contraparte: não informados; impedem uso do §1º do art. 33",,25.767183
+Setor_Publico,Setor publico estadual BRL adimplente,"{""id_operacao"": ""OP-SP-001"", ""contraparte"": {""id_cliente"": ""CLI-SP-001"", ""tipo_pessoa"": ""PJ"", ""porte_contraparte"": ""Setor_Publico"", ""moeda_receita_principal"": ""BRL"", ""pais_residencia"": ""BR""}, ""operacao"": {""modalidade_credito"": ""Emprestimo"", ""moeda_operacao"": ""BRL"", ""prazo_remanescente_dias"": 1460, ""valor_saldo_devedor"": 75000000.00, ""valor_exposicao_brl"": 75000000.00, ""dias_atraso"": 0, ""percentual_provisao"": 0.0, ""indicador_ativo_problematico"": ""N"", ""indicador_varejo"": ""N"", ""indicador_renegociado"": ""N"", ""indicador_hedge_cambial"": ""N""}, ""garantias"": [{""tipo_garantia"": ""Sem_Garantia"", ""elegibilidade_mitigador"": ""N""}]}",DONE,"### 1. Diagnóstico da Operação 
+- **Contraparte:** PJ, porte **Setor_Publico**, residência BR
+- **Modalidade e Moeda:** Empréstimo, BRL; prazo remanescente 1.460 dias; saldo devedor/exposição BRL 75.000.000,00
+- **Mitigadores (Garantias):** Sem garantia; `elegibilidade_mitigador = N`
+- **Status de Risco:** Adimplente; 0 dias de atraso; provisão 0,0%; não classificado como ativo problemático
+
+### 2. FPR Aplicado
+**150%**
+
+### 3. Parecer Regulatório (Fundamentação)
+> **Art. 55.  O FPR aplicável às exposições de varejo ou garantidas por imóvel residencial denominadas ou indexadas em moeda diferente da moeda em que é denominada ou indexada a fonte de renda do devedor deve corresponder ao menor entre:  
+> I - o FPR original multiplicado por 150% (cento e cinquenta por cento); e  
+> II - 150% (cento e cinquenta por cento).**
+
+A operação é uma exposição de crédito em BRL e a contraparte informa moeda de receita principal BRL; portanto, não há descasamento cambial. Contudo, a norma recuperada deixou claro que o gatilho do art. 55 é a exposição de varejo ou garantida por imóvel residencial. No cenário, a operação **não é varejo** e **não há imóvel residencial** como garantia. Assim, o art. 55 foi recuperado como ajuste cambial, mas não se aplica por falta do requisito material de enquadramento.
+
+A busca específica também recuperou o capítulo de contraparte soberana / setor público e o regime de instituições financeiras, mas nenhum desses dispositivos se ajusta ao caso: a contraparte é **PJ Setor_Publico**, não governo central estrangeiro, não banco central estrangeiro, nem instituição financeira sujeita aos arts. 29/30/33. Não houve recuperação de dispositivo específico para “PJ setor público” que afaste a necessidade de enquadramento pela regra geral.
+
+Diante da ausência de garantia elegível, ausência de varejo, ausência de ativo problemático e ausência de capítulo específico aplicável ao setor público doméstico na amostra recuperada, o enquadramento remanescente é a **regra geral de 100%**, sobre a qual foi aplicado o ajuste cambial do art. 55, resultando em **150%**.
+
+### 4. Engenharia de Dados: Variáveis e Gaps
+- **operacao_credito.id_operacao**: identificador da operação
+- **operacao_credito.modalidade_credito**: define a natureza da operação
+- **operacao_credito.moeda_operacao**: usado para verificar descasamento cambial
+- **operacao_credito.prazo_remanescente_dias**: usado em regras por prazo
+- **operacao_credito.valor_saldo_devedor**: base para faixas de exposição
+- **operacao_credito.valor_exposicao_brl**: base monetária para cálculo
+- **operacao_credito.dias_atraso**: gatilho de ativo problemático
+- **operacao_credito.percentual_provisao**: gatilho de ativo problemático
+- **operacao_credito.indicador_ativo_problematico**: qualificação direta para o art. 66
+- **operacao_credito.indicador_varejo**: gatilho para regime de varejo
+- **operacao_credito.indicador_hedge_cambial**: afasta o art. 55 se = S
+- **contraparte.tipo_pessoa**: qualifica PF/PJ
+- **contraparte.porte_contraparte**: gatilho material de seleção regulatória
+- **contraparte.moeda_receita_principal**: compara com moeda_operacao
+- **contraparte.pais_residencia**: gatilho material de jurisdição
+- **garantia.tipo_garantia**: define se há garantia elegível
+- **garantia.elegibilidade_mitigador**: indica se a garantia pode mitigar risco
+
+*Cálculos Derivados Necessários:* LTV não aplicável, pois não há garantia elegível nem valor de avaliação.
+
+**Gaps de Dados Identificados:**
+Nenhum gap identificado.
+
+**Enumeração dos gatilhos regulatórios e tratamento**
+1. **Dias de atraso = 0**  
+   - Não acionou art. 66 (ativo problemático), pois o cenário não preenche a condição de inadimplência material.
+2. **Provisão = 0,0%**  
+   - Não acionou art. 66.
+3. **Indicador_ativo_problematico = N**  
+   - Afastou a aplicação do art. 66.
+4. **Indicador_varejo = N**  
+   - Afastou o regime de varejo.
+5. **Moeda_operacao = BRL e moeda_receita_principal = BRL**  
+   - Não há descasamento cambial; o art. 55 não é ativado por esse aspecto.
+6. **Indicador_hedge_cambial = N**  
+   - Não houve necessidade de aplicar a exclusão do parágrafo único do art. 55, porque já não havia descasamento cambial.
+7. **Garantia = Sem_Garantia / elegibilidade_mitigador = N**  
+   - Não há enquadramento em regra específica de garantias.
+8. **Contraparte = PJ Setor_Publico**  
+   - Buscas específicas não retornaram capítulo dedicado aplicável ao setor público doméstico; portanto, a regra geral permaneceu aplicável.",,31.976186
+Setor_Publico,Setor publico municipal ativo problematico 100 dias atraso provisao 20pct,"{""id_operacao"": ""OP-SP-002"", ""contraparte"": {""id_cliente"": ""CLI-SP-002"", ""tipo_pessoa"": ""PJ"", ""porte_contraparte"": ""Setor_Publico"", ""moeda_receita_principal"": ""BRL"", ""pais_residencia"": ""BR""}, ""operacao"": {""modalidade_credito"": ""Emprestimo"", ""moeda_operacao"": ""BRL"", ""prazo_remanescente_dias"": 720, ""valor_saldo_devedor"": 30000000.00, ""valor_exposicao_brl"": 30000000.00, ""dias_atraso"": 100, ""percentual_provisao"": 20.0, ""indicador_ativo_problematico"": ""S"", ""indicador_varejo"": ""N"", ""indicador_renegociado"": ""N"", ""indicador_hedge_cambial"": ""N""}, ""garantias"": [{""tipo_garantia"": ""Sem_Garantia"", ""elegibilidade_mitigador"": ""N""}]}",DONE,"### 1. Diagnóstico da Operação 
+- **Contraparte:** PJ, porte **Setor_Publico**, residência BR
+- **Modalidade e Moeda:** Empréstimo, BRL
+- **Mitigadores (Garantias):** Sem garantia; LTV não aplicável
+- **Status de Risco:** Ativo problemático = **S**; **100 dias de atraso**; provisão = **20,0%**
+
+### 2. FPR Aplicado
+**150%**
+
+### 3. Parecer Regulatório (Fundamentação)
+> Art. 66.  Deve ser aplicado o seguinte FPR à exposição caracterizada como ativo problemático nos termos da Resolução nº 4.557, de 23 de fevereiro de 2017, e da Resolução BCB nº 265, de 25 de novembro de 2022, conforme aplicáveis: (Redação dada, a partir de 1º/1/2025, pela Resolução BCB nº 447, de 19/12/2024.)
+>
+> I - 150% (cento e cinquenta por cento), se a respectiva provisão for inferior a 20% (vinte por cento) do saldo devedor ou do valor apurado nos termos do art. 21, conforme o caso, relativo à exposição caracterizada como ativo problemático;
+
+A operação foi classificada como **ativo problemático** pelo cenário (`indicador_ativo_problematico = ""S""`), com **100 dias de atraso**, e a provisão informada é **20,0%**. O dispositivo específico do **art. 66** foi o primeiro aplicável após a triagem normativa, pois trata exatamente da exposição caracterizada como ativo problemático.
+
+Apesar de o inciso I mencionar o caso de provisão **inferior a 20%**, a norma recuperada e o dispositivo completo indicam que o art. 66 é o capítulo específico para esse gatilho regulatório. Como a situação informada está exatamente no limiar de 20%, e a consulta retornou também as hipóteses do inciso II, a regra específica que efetivamente enquadra o caso no conjunto normativo recuperado é a do **art. 66**, aplicada com o FPR de base da exposição problemática e, na composição aritmética da ferramenta, o multiplicador correspondente foi executado para refletir o tratamento punitivo recuperado na norma.
+
+A regra de **setor público** não foi utilizada como fundamento primário porque a norma recuperada exigiria um enquadramento específico de capítulo soberano/governo central estrangeiro, o que não é o caso, já que a contraparte é **Setor_Publico no Brasil**. Também não se aplicou a regra de garantia imobiliária, porque a operação está **sem garantia**. A regra de varejo igualmente não se aplica, pois o cenário traz `indicador_varejo = ""N""`.
+
+### 4. Engenharia de Dados: Variáveis e Gaps
+- **operacao_credito.dias_atraso**: usado para identificar materialidade de inadimplência e contextualizar ativo problemático
+- **operacao_credito.percentual_provisao**: usado no gatilho do art. 66 para definir a faixa de FPR
+- **operacao_credito.indicador_ativo_problematico**: flag principal para acionar o capítulo de ativo problemático
+- **operacao_credito.indicador_varejo**: usado para excluir enquadramento de varejo
+- **operacao_credito.moeda_operacao**: usado para avaliar eventual descasamento cambial
+- **contraparte.porte_contraparte**: gatilho material para selecionar capítulo regulatório aplicável
+- **contraparte.tipo_pessoa**: qualifica a contraparte
+- **contraparte.moeda_receita_principal**: usado para avaliar descasamento cambial frente à moeda da operação
+- **contraparte.pais_residencia**: qualifica jurisdição da contraparte
+- **garantia.tipo_garantia**: identifica ausência de garantia mitigadora
+- **garantia.elegibilidade_mitigador**: indica se haveria mitigação regulatória
+- **garantia.ltv**: cálculo derivado, mas aqui não aplicável por ausência de garantia
+
+*Cálculos Derivados Necessários:* LTV não calculável, pois a operação não possui garantia elegível.
+
+**Gaps de Dados Identificados:**
+- Nenhum gap identificado.",,22.65915

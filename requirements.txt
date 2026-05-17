@@ -1,0 +1,13 @@
+streamlit
+langchain
+langchain-openai
+langchain-community
+langchain-huggingface
+sentence-transformers
+faiss-cpu
+torch
+langfuse
+python-dotenv
+
+# Dev / test
+pytest
